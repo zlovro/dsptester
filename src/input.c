@@ -8,6 +8,7 @@
 #include <stdio.h>
 
 #include "pedalboard.h"
+#include "textedit.h"
 #include "gfx/ui_common.h"
 
 #if IS_EMU
@@ -111,64 +112,55 @@ void Input_Handle(InputData_Raw inputRawIn)
 
     InputData_DataRawPrev = inputRawIn;
 
-    u32 btnNextHeldDuration = tick - Input_BtnDownTimestamps.next;
-    u32 btnPrevHeldDuration = tick - Input_BtnDownTimestamps.prev;
-
     u32 timeSinceScreenChange = tick - Input_ScreenChangeTimestamp;
-
-    constexpr int PEDALBOARD_EDIT_ACTIVATION_TIME = 1000;
-    constexpr int TUNER_ACTIVATION_TIME           = 300;
-
-    bool heldNextLongEnough = btnNextHeldDuration >= PEDALBOARD_EDIT_ACTIVATION_TIME;
-    bool heldPrevLongEnough = btnPrevHeldDuration >= PEDALBOARD_EDIT_ACTIVATION_TIME;
-    bool heldBtnLongEnough  = heldNextLongEnough && heldPrevLongEnough;
 
     bool longEnoughInScreen = timeSinceScreenChange >= 500;
 
-    bool canEditPedalboard = timeSinceScreenChange >= 2000 && INPUT_IS_BTN_PRESSED(InputData_Data.btnNext) && INPUT_IS_BTN_PRESSED(InputData_Data.btnPrev) && heldBtnLongEnough;
-    bool canGoToTuner      = longEnoughInScreen && !heldBtnLongEnough &&
+    bool canEditPedalboard = InputData_Data.btnEditBoard == INPUT_BTN_DOWN;
+    bool canGoToTuner      = longEnoughInScreen &&
                              ((INPUT_IS_BTN_PRESSED(InputData_Data.btnNext) && InputData_Data.btnPrev == INPUT_BTN_UP) ||
                               (INPUT_IS_BTN_PRESSED(InputData_Data.btnPrev) && InputData_Data.btnNext == INPUT_BTN_UP));
+
+    bool canGoToHome = InputData_Data.btnHome == INPUT_BTN_DOWN;
+    if (canGoToHome)
+    {
+        if (UI_CurrentScreenId == UI_SCR_TEXT_EDIT)
+        {
+            TextEdit_Apply();
+        }
+        UI_CurrentScreenId = UI_SCR_PEDALBOARD;
+    }
+    else if (canEditPedalboard)
+    {
+        UI_CurrentScreenId = UI_SCR_PEDALBOARD_EDIT;
+    }
+    else if (canGoToTuner)
+    {
+        if (UI_CurrentScreenId == UI_SCR_TUNER)
+        {
+            Pedalboard_IgnoreInputCounter = 2;
+            UI_CurrentScreenId            = UI_SCR_PEDALBOARD;
+        }
+        else
+        {
+            UI_CurrentScreenId = UI_SCR_TUNER;
+        }
+    }
 
     switch (UI_CurrentScreenId)
     {
         case UI_SCR_PEDALBOARD:
         {
-            if (canEditPedalboard)
-            {
-                UI_CurrentScreenId = UI_SCR_PEDALBOARD_EDIT;
-                break;
-            }
-
-            if (canGoToTuner)
-            {
-                UI_CurrentScreenId = UI_SCR_TUNER;
-                break;
-            }
-
             Pedalboard_HandleInput();
             break;
         }
         case UI_SCR_PEDALBOARD_EDIT:
         {
-            if (canEditPedalboard)
-            {
-                UI_CurrentScreenId            = UI_SCR_PEDALBOARD;
-                Pedalboard_IgnoreInputCounter = 2;
-                break;
-            }
-
             Pedalboard_HandleInput();
             break;
         }
         case UI_SCR_TUNER:
         {
-            if (canGoToTuner)
-            {
-                UI_CurrentScreenId            = UI_SCR_PEDALBOARD;
-                Pedalboard_IgnoreInputCounter = 1;
-                break;
-            }
             break;
         }
         case UI_SCR_PEDAL_EDIT:
@@ -185,6 +177,11 @@ void Input_Handle(InputData_Raw inputRawIn)
             Effect_Blueprint * bp    = Effect_Registry[pedal->id].blueprint;
 
             bp->funcHandleInput(pedal);
+            break;
+        }
+        case UI_SCR_TEXT_EDIT:
+        {
+            TextEdit_HandleInput();
             break;
         }
         case UI_SCR_OPTIONS:

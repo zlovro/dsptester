@@ -64,6 +64,10 @@ add_executable(dsptester WIN32
         src/emu.h
         src/tuner.c
         src/tuner.h
+        src/savemgr.c
+        src/savemgr.h
+        src/textedit.c
+        src/textedit.h
 )
 
 find_package(Python3 REQUIRED COMPONENTS Interpreter Development)

@@ -9,6 +9,7 @@
 #include "wavstreamer.hpp"
 #include "main.hpp"
 
+
 namespace plt = matplotlibcpp;
 
 extern "C"
@@ -21,6 +22,7 @@ extern "C"
     #include <gfx/st7920.h>
     #include <pedalboard.h>
     #include <input.h>
+    #include <textedit.h>
 
     #include <fftw3.h>
 }
@@ -123,7 +125,7 @@ int main()
     UI_CurrentScreenId            = UI_SCR_PEDAL_EDIT;
     #endif
 
-    #define TEST_DS 1
+    #define TEST_DS 0
     #if TEST_DS
     Pedalboard_ClearSlot(0);
     Pedalboard_InsertNew(0, EFFECT_ID_DISTORSION);
@@ -135,6 +137,12 @@ int main()
     #define TEST_EDIT 0
     #if TEST_EDIT
     UI_CurrentScreenId = UI_SCR_PEDALBOARD_EDIT;
+    #endif
+
+    #define TEST_TEXT_EDIT 1
+    #if TEST_TEXT_EDIT
+    UI_CurrentScreenId = UI_SCR_TEXT_EDIT;
+    TextEdit_SetEditString(Pedalboard_ActivePreset->name, PEDALBOARD_PRESET_MAX_NAME_LENGTH);
     #endif
 
     const bool *keymap = SDL_GetKeyboardState(NULL);
@@ -175,10 +183,11 @@ int main()
             }
         }
 
-        rawInput.rotaryBtn = keymap[SDL_SCANCODE_SPACE];
-        rawInput.btnNext   = keymap[SDL_SCANCODE_RIGHT];
-        rawInput.btnPrev   = keymap[SDL_SCANCODE_LEFT];
-        rawInput.btnHome   = keymap[SDL_SCANCODE_ESCAPE];
+        rawInput.rotaryBtn    = keymap[SDL_SCANCODE_SPACE];
+        rawInput.btnNext      = keymap[SDL_SCANCODE_RIGHT];
+        rawInput.btnPrev      = keymap[SDL_SCANCODE_LEFT];
+        rawInput.btnHome      = keymap[SDL_SCANCODE_ESCAPE];
+        rawInput.btnEditBoard = keymap[SDL_SCANCODE_TAB];
 
         Input_Handle(rawInput);
 

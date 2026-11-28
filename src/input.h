@@ -48,6 +48,7 @@ typedef struct InputData
 
     Input_ButtonState btnHome     : 2;
     Input_ButtonState btnEditBoard: 2;
+    Input_ButtonState btnSave     : 2;
     Input_ButtonState btnNext     : 2;
     Input_ButtonState btnPrev     : 2;
 } InputData;
@@ -56,6 +57,7 @@ typedef struct InputData_Raw
 {
     bool btnHome     : 1;
     bool btnEditBoard: 1;
+    bool btnSave     : 1;
     bool btnNext     : 1;
     bool btnPrev     : 1;
 

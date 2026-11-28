@@ -11,6 +11,7 @@
 
 #include "input.h"
 #include "iohelper.h"
+#include "textedit.h"
 #include "gfx/st7920.h"
 #include "audiofx/effect_distorsion.h"
 #include "audiofx/effect_noisegate.h"
@@ -21,9 +22,11 @@ Effect_CommonData *Pedalboard_Pedals[PEDALBOARD_PEDAL_COUNT]   = {};
 
 Pedalboard_Preset *Pedalboard_ActivePreset = Pedalboard_Presets + 4;
 
-int Pedalboard_IgnoreInputCounter = 0;
-int Pedalboard_SelectedPedalIndex = 2;
+int  Pedalboard_IgnoreInputCounter = 0;
+int  Pedalboard_SelectedPedalIndex = 2;
+bool Pedalboard_PresetTextSelected = false;
 
+// choosing pedal in edit mode
 static bool     Pedalboard_ChoosingPedal = false;
 static EffectId Pedalboard_ChoosingTmpId = EFFECT_ID_INVALID;
 
@@ -153,7 +156,7 @@ void Pedalboard_Draw()
                 ST7920_DrawLineBresenham(conn_startX, k - 1, conn_startX + 2, k - 3);
             }
 
-            if (selected)
+            if (selected && !Pedalboard_PresetTextSelected)
             {
                 ST7920_InvertRegion(x, y, x + PEDALBOARD_PEDAL_WIDTH, y + PEDALBOARD_PEDAL_HEIGHT);
             }
@@ -163,6 +166,10 @@ void Pedalboard_Draw()
 
             i++;
         }
+    }
+
+    if (Pedalboard_PresetTextSelected)
+    {
     }
 }
 
@@ -220,21 +227,31 @@ void Pedalboard_InsertNew(int pos, EffectId pedalId)
     Pedalboard_InsertExisting(pos, pedal);
 }
 
-void Pedalboard_SelectNextPedal()
+void Pedalboard_SelectNextControl()
 {
     Pedalboard_SelectedPedalIndex++;
-    if (Pedalboard_SelectedPedalIndex >= PEDALBOARD_PEDAL_COUNT)
+    if (Pedalboard_PresetTextSelected)
     {
         Pedalboard_SelectedPedalIndex = 0;
+        Pedalboard_PresetTextSelected = false;
+    }
+    else if (Pedalboard_SelectedPedalIndex >= PEDALBOARD_PEDAL_COUNT)
+    {
+        Pedalboard_PresetTextSelected = true;
     }
 }
 
-void Pedalboard_SelectPrevPedal()
+void Pedalboard_SelectPrevControl()
 {
     Pedalboard_SelectedPedalIndex--;
-    if (Pedalboard_SelectedPedalIndex < 0)
+    if (Pedalboard_PresetTextSelected)
     {
         Pedalboard_SelectedPedalIndex = PEDALBOARD_PEDAL_COUNT - 1;
+        Pedalboard_PresetTextSelected = false;
+    }
+    else if (Pedalboard_SelectedPedalIndex < 0)
+    {
+        Pedalboard_PresetTextSelected = true;
     }
 }
 
@@ -264,7 +281,7 @@ void Pedalboard_HandleInput()
         }
         else
         {
-            Pedalboard_SelectPrevPedal();
+            Pedalboard_SelectPrevControl();
         }
     }
     else if (in.rotaryDir == INPUT_DIR_R)
@@ -287,7 +304,7 @@ void Pedalboard_HandleInput()
         }
         else
         {
-            Pedalboard_SelectNextPedal();
+            Pedalboard_SelectNextControl();
         }
     }
 
@@ -313,29 +330,36 @@ void Pedalboard_HandleInput()
 
     if (in.rotaryBtn == INPUT_BTN_DOWN)
     {
-        Effect_CommonData *pedal = Pedalboard_Pedals[Pedalboard_SelectedPedalIndex];
-
-
-        if (editingBoard)
+        if (Pedalboard_PresetTextSelected)
         {
-            if (Pedalboard_ChoosingPedal)
-            {
-                // end of choosing
-                Pedalboard_InsertNew(Pedalboard_SelectedPedalIndex, Pedalboard_ChoosingTmpId);
-            }
-            else
-            {
-                // start of choosing
-                Pedalboard_ChoosingTmpId = pedal ? pedal->id : EFFECT_ID_INVALID;
-            }
-
-            Pedalboard_ChoosingPedal = !Pedalboard_ChoosingPedal;
+            TextEdit_SetEditString(Pedalboard_ActivePreset->name, PEDALBOARD_PRESET_MAX_NAME_LENGTH);
+            UI_CurrentScreenId = UI_SCR_TEXT_EDIT;
         }
         else
         {
-            if (pedal)
+            Effect_CommonData *pedal = Pedalboard_Pedals[Pedalboard_SelectedPedalIndex];
+
+            if (editingBoard)
             {
-                UI_CurrentScreenId = UI_SCR_PEDAL_EDIT;
+                if (Pedalboard_ChoosingPedal)
+                {
+                    // end of choosing
+                    Pedalboard_InsertNew(Pedalboard_SelectedPedalIndex, Pedalboard_ChoosingTmpId);
+                }
+                else
+                {
+                    // start of choosing
+                    Pedalboard_ChoosingTmpId = pedal ? pedal->id : EFFECT_ID_INVALID;
+                }
+
+                Pedalboard_ChoosingPedal = !Pedalboard_ChoosingPedal;
+            }
+            else
+            {
+                if (pedal)
+                {
+                    UI_CurrentScreenId = UI_SCR_PEDAL_EDIT;
+                }
             }
         }
     }

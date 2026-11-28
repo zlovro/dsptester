@@ -24,6 +24,8 @@
 
 #define ST7920_FONT_ICON_ARROW_LEFT ((u8)0x01)
 #define ST7920_FONT_ICON_ARROW_RIGHT ((u8)0x02)
+#define ST7920_FONT_ICON_ARROW_UP ((u8)0x03)
+#define ST7920_FONT_ICON_ARROW_DOWN ((u8)0x04)
 
 typedef pstruct
 {
@@ -80,7 +82,7 @@ void ST7920_DrawRectangleOutlineEx(u8 x, u8 y, u8 width, u8 height, u8 thickness
 #define ST7920_DrawRectangleOutlineNoCornersDotted1(x, y, w, h) ST7920_DrawRectangleOutlineEx(x, y, w, h, 1, true, true)
 #define ST7920_DrawRectangleOutlineDotted1(x, y, w, h) ST7920_DrawRectangleOutlineEx(x, y, w, h, 1, false, true)
 
-void ST7920_DrawChar(char chr);
+void ST7920_DrawChar(unsigned char chr);
 
 void ST7920_DrawStringLen(char *str, u8 length);
 void ST7920_DrawString(char *str);

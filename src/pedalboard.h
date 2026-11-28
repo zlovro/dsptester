@@ -40,7 +40,8 @@ extern int                Pedalboard_IgnoreInputCounter;
 extern Effect_CommonData *Pedalboard_Pedals[];
 #define PEDALBOARD_GET(t, idx) ((t*)(Pedalboard_Pedals[idx]))
 
-extern int Pedalboard_SelectedPedalIndex;
+extern int  Pedalboard_SelectedPedalIndex;
+extern bool Pedalboard_PresetTextSelected;
 
 // must be ran after
 extern void Pedalboard_Init();
@@ -52,8 +53,8 @@ extern void Pedalboard_InsertNew(int pos, EffectId pedalId);
 #define Pedalboard_ClearSlot(pos) Pedalboard_Pedals[pos] = NULL
 #define Pedalboard_ClearAll() for (int _i = 0; _i < PEDALBOARD_PEDAL_COUNT; ++_i) {Pedalboard_ClearSlot(_i);}
 
-extern void Pedalboard_SelectNextPedal();
-extern void Pedalboard_SelectPrevPedal();
+extern void Pedalboard_SelectNextControl();
+extern void Pedalboard_SelectPrevControl();
 
 extern void Pedalboard_HandleInput();
 

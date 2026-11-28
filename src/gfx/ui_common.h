@@ -14,7 +14,8 @@
 
 #define UI_POTENTIOMETER_STEP 0.02F
 
-#define UI_PRESET_TEXT_Y_POS (ST7920_ORIGIN_Y + 1)
+#define UI_PRESET_TEXT_Y_POS (ST7920_ORIGIN_Y + 2)
+#define UI_PRESET_TEXT_X_POS (ST7920_ORIGIN_X + UI_GENERIC_MARGIN)
 
 typedef enum UI_ScreenId
 {
@@ -23,6 +24,7 @@ typedef enum UI_ScreenId
     UI_SCR_TUNER,
     UI_SCR_PEDAL_EDIT,
     UI_SCR_OPTIONS,
+    UI_SCR_TEXT_EDIT,
     UI_SCR_COUNT
 } UI_ScreenId;
 
