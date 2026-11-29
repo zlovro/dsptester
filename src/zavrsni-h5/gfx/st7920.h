@@ -27,13 +27,20 @@
 #define ST7920_FONT_ICON_ARROW_UP ((u8)0x03)
 #define ST7920_FONT_ICON_ARROW_DOWN ((u8)0x04)
 
+#define ST7920_FONT_ICON_OFF ((u8)0x80)
+#define ST7920_FONT_ICON_ON ((u8)0x81)
+#define ST7920_FONT_ICON_FOOT ((u8)0x83)
+
 typedef pstruct
 {
-    u8 drawingStartEnd; // first column that isnt empty
-    // u8 drawingEnd   : 3; // last non empty column
-    // u8 padding      : 2;
-    u8 cols[ST7920_MAX_GLYPH_WIDTH];
+    u8 drawingStart : 3; // first column that isnt empty
+    u8 drawingEndInc: 3; // last non empty column
+    u8 rows[ST7920_MAX_GLYPH_WIDTH];
 } ST7920_Glyph;
+
+typedef unsigned char ST7920_Char;
+
+#define S (ST7920_Char*)
 
 extern u8 ST7920_FrontBuf[64 * (7 + 32)];
 extern u8 ST7920_BackBuf[1024];
@@ -82,28 +89,27 @@ void ST7920_DrawRectangleOutlineEx(u8 x, u8 y, u8 width, u8 height, u8 thickness
 #define ST7920_DrawRectangleOutlineNoCornersDotted1(x, y, w, h) ST7920_DrawRectangleOutlineEx(x, y, w, h, 1, true, true)
 #define ST7920_DrawRectangleOutlineDotted1(x, y, w, h) ST7920_DrawRectangleOutlineEx(x, y, w, h, 1, false, true)
 
-void ST7920_DrawChar(unsigned char chr);
+void ST7920_DrawChar(ST7920_Char chr);
 
-void ST7920_DrawStringLen(char *str, u8 length);
-void ST7920_DrawString(char *str);
-void ST7920_DrawStringAtPos(char *str, int x, int y);
-void ST7920_DrawStringAtPosRightJustified(char *str, int x, int y);
-void ST7920_DrawStringLenCenteredInRect(char *str, u8 length, u8 x, u8 y, u8 width, u8 height, bool vertically, bool horizontally);
-void ST7920_DrawStringCenteredInRect(char *str, int x, int y, int width, int height, bool vertically, bool horizontally);
+void ST7920_DrawStringLen(ST7920_Char *str, u8 length);
+void ST7920_DrawString(ST7920_Char *str);
+void ST7920_DrawStringAtPos(ST7920_Char *str, int x, int y);
+void ST7920_DrawStringAtPosRightJustified(ST7920_Char *str, int x, int y);
+void ST7920_DrawStringLenCenteredInRect(ST7920_Char *str, u8 length, u8 x, u8 y, u8 width, u8 height, bool vertically, bool horizontally);
+void ST7920_DrawStringCenteredInRect(ST7920_Char *str, int x, int y, int width, int height, bool vertically, bool horizontally);
 
 inline int ST7920_GetGlyphWidth(ST7920_Glyph *g);
-int        ST7920_GetStringWidth(char *str);
+int        ST7920_GetStringWidth(ST7920_Char *str);
 
 void ST7920_InvertRegion(int x0, int y0, int x1, int y1);
-void ST7920_DrawCheckerboard(int x0, int y0, int x1, int y1);
 
 extern bool ST7920_DottedDefaultState;
 extern int  ST7920_DottedOffset;
 
-void ST7920_Printf(char *format, ...);
-void ST7920_PrintfCenteredInRect(char *format, u8 x, u8 y, u8 width, u8 height, bool vertically, bool horizontally, ...);
+void ST7920_Printf(ST7920_Char *format, ...);
+void ST7920_PrintfCenteredInRect(ST7920_Char *format, u8 x, u8 y, u8 width, u8 height, bool vertically, bool horizontally, ...);
 
-static inline void ST7920_StringToSmallString(char *str)
+static inline void ST7920_StringToSmallString(ST7920_Char *str)
 {
     while (*str)
     {

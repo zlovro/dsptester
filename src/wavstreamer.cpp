@@ -8,11 +8,11 @@
 #include <windows.h>
 #include <mmsystem.h>
 
-#include "wavstreamer.hpp"
+#include <wavstreamer.hpp>
 
 extern "C"
 {
-    #include "dsp.h"
+    #include <zavrsni-h5/dsp.h>
 }
 
 void WAVStreamer_Start(const std::filesystem::path &path)

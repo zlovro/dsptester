@@ -7,7 +7,7 @@
 #include <matplotlibcpp.h>
 
 #include "wavstreamer.hpp"
-#include "main.hpp"
+#include "../main.hpp"
 
 
 namespace plt = matplotlibcpp;
@@ -16,13 +16,13 @@ extern "C"
 {
     #include <emu.h>
 
-    #include <dsp.h>
-    #include <gfx/gfx.h>
-    #include <gfx/ui_common.h>
-    #include <gfx/st7920.h>
-    #include <pedalboard.h>
-    #include <input.h>
-    #include <textedit.h>
+    #include <zavrsni-h5/dsp.h>
+    #include <zavrsni-h5/gfx/gfx.h>
+    #include <zavrsni-h5/gfx/ui_common.h>
+    #include <zavrsni-h5/gfx/st7920.h>
+    #include <zavrsni-h5/screens/pedalboard.h>
+    #include <zavrsni-h5/input.h>
+    #include <zavrsni-h5/screens/textedit.h>
 
     #include <fftw3.h>
 }
@@ -97,7 +97,9 @@ int main()
     auto screenTexture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_ABGR32, SDL_TEXTUREACCESS_STREAMING, LCD_WIDTH, LCD_HEIGHT);
     SDL_SetTextureScaleMode(screenTexture, SDL_SCALEMODE_NEAREST);
 
+    #if IS_EMU
     EMU_Init();
+    #endif
 
     ST7920_Init();
     DSP_Init();
@@ -139,7 +141,7 @@ int main()
     UI_CurrentScreenId = UI_SCR_PEDALBOARD_EDIT;
     #endif
 
-    #define TEST_TEXT_EDIT 1
+    #define TEST_TEXT_EDIT 0
     #if TEST_TEXT_EDIT
     UI_CurrentScreenId = UI_SCR_TEXT_EDIT;
     TextEdit_SetEditString(Pedalboard_ActivePreset->name, PEDALBOARD_PRESET_MAX_NAME_LENGTH);
@@ -155,7 +157,18 @@ int main()
 
         SDL_PollEvent(&ev);
 
+        #define TEST_FONT 0
+        #if TEST_FONT
+        // ST7920_Seek(91, 44);
+        // ST7920_DrawChar('Z');
+        // ST7920_CursorX += 9;
+        // ST7920_DrawChar('x');
+
+        ST7920_DrawStringCenteredInRect(S"XString\ntest\n12345 . . ", 0, 0, 128, 64, true, true);
+        ST7920_BackToFront();
+        #else
         GFX_Draw();
+        #endif
 
         EMU_UpdateLCD(ST7920_FrontBuf, screenTexture);
 
@@ -188,6 +201,7 @@ int main()
         rawInput.btnPrev      = keymap[SDL_SCANCODE_LEFT];
         rawInput.btnHome      = keymap[SDL_SCANCODE_ESCAPE];
         rawInput.btnEditBoard = keymap[SDL_SCANCODE_TAB];
+        rawInput.btnSave      = keymap[SDL_SCANCODE_LALT];
 
         Input_Handle(rawInput);
 

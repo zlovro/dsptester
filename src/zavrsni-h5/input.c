@@ -7,62 +7,59 @@
 
 #include <stdio.h>
 
-#include "pedalboard.h"
-#include "textedit.h"
+#include "screens/pedalboard.h"
+#include "screens/textedit.h"
 #include "gfx/ui_common.h"
+
+#include <types.h>
 
 #if IS_EMU
 #include "emu.h"
 #endif
 
-InputData            InputData_Data        = {};
+InputData InputData_Data              = {};
+u32       Input_ScreenChangeTimestamp = 0;
+
 static InputData_Raw InputData_DataRawPrev = {};
+static UI_ScreenId   Input_LastScreenId    = UI_SCR_PEDALBOARD;
 
 // (curr, prev) --> Input_ButtonState
 #define INPUT_MERGE_BTN_STATE(curr, prev) ((Input_ButtonState)((curr) << 1) | (prev))
 
-static u32         Input_ScreenChangeTimestamp = 0;
-static UI_ScreenId Input_LastScreenId          = UI_SCR_PEDALBOARD;
 
 static struct
 {
     u32 rotary, next, prev;
 } Input_BtnDownTimestamps = {};
 
-void Input_Handle(InputData_Raw inputRawIn)
+void Input_Handle(InputData_Raw rawCurr)
 {
     u32 tick;
 
     #if IS_EMU
     tick = EMU_GetTick();
+    #else
+    tick = HAL_GetTick();
     #endif
 
-    InputData_Raw prev = InputData_DataRawPrev;
+    InputData_Raw rawPrev = InputData_DataRawPrev;
 
-    InputData_Data.btnHome   = INPUT_MERGE_BTN_STATE(inputRawIn.btnHome, prev.btnHome);
-    InputData_Data.btnNext   = INPUT_MERGE_BTN_STATE(inputRawIn.btnNext, prev.btnNext);
-    InputData_Data.btnPrev   = INPUT_MERGE_BTN_STATE(inputRawIn.btnPrev, prev.btnPrev);
-    InputData_Data.rotaryBtn = INPUT_MERGE_BTN_STATE(inputRawIn.rotaryBtn, prev.rotaryBtn);
-
-    if (UI_CurrentScreenId != Input_LastScreenId)
-    {
-        InputData_Data = (InputData){
-            .rotaryDir = INPUT_DIR_NULL
-        };
-        Input_ScreenChangeTimestamp = tick;
-    }
-
-    Input_LastScreenId = UI_CurrentScreenId;
+    InputData_Data.btnHome      = INPUT_MERGE_BTN_STATE(rawCurr.btnHome, rawPrev.btnHome);
+    InputData_Data.btnEditBoard = INPUT_MERGE_BTN_STATE(rawCurr.btnEditBoard, rawPrev.btnEditBoard);
+    InputData_Data.btnSave      = INPUT_MERGE_BTN_STATE(rawCurr.btnSave, rawPrev.btnSave);
+    InputData_Data.btnNext      = INPUT_MERGE_BTN_STATE(rawCurr.btnNext, rawPrev.btnNext);
+    InputData_Data.btnPrev      = INPUT_MERGE_BTN_STATE(rawCurr.btnPrev, rawPrev.btnPrev);
+    InputData_Data.rotaryBtn    = INPUT_MERGE_BTN_STATE(rawCurr.rotaryBtn, rawPrev.rotaryBtn);
 
     #if IS_EMU == 0
 
     // not actually a button but has the same DOWN, UP etc. states
-    Input_ButtonState rotaryAState = INPUT_MERGE_BTN_STATE(curr.rotaryA, prev.rotaryA);
-    // Input_ButtonState rotaryBState = INPUT_MERGE_BTN_STATE(curr.rotaryB, prev.rotaryB);
+    Input_ButtonState rotaryAState = INPUT_MERGE_BTN_STATE(rawCurr.rotaryA, rawPrev.rotaryA);
+    // Input_ButtonState rotaryBState = INPUT_MERGE_BTN_STATE(rawCurr.rotaryB, prev.rotaryB);
 
     Input_Direction rotaryDir = INPUT_DIR_NULL;
 
-    if (!curr.rotaryB)
+    if (!rawCurr.rotaryB)
     {
         // A is rising and B is 0
         if (rotaryAState == INPUT_BTN_DOWN)
@@ -110,13 +107,11 @@ void Input_Handle(InputData_Raw inputRawIn)
         Input_BtnDownTimestamps.prev = tick;
     }
 
-    InputData_DataRawPrev = inputRawIn;
+    InputData_DataRawPrev = rawCurr;
 
-    u32 timeSinceScreenChange = tick - Input_ScreenChangeTimestamp;
+    bool longEnoughInScreen = tick - Input_ScreenChangeTimestamp >= 1000;
 
-    bool longEnoughInScreen = timeSinceScreenChange >= 500;
-
-    bool canEditPedalboard = InputData_Data.btnEditBoard == INPUT_BTN_DOWN;
+    bool canEditPedalboard = longEnoughInScreen && InputData_Data.btnEditBoard == INPUT_BTN_DOWN;
     bool canGoToTuner      = longEnoughInScreen &&
                              ((INPUT_IS_BTN_PRESSED(InputData_Data.btnNext) && InputData_Data.btnPrev == INPUT_BTN_UP) ||
                               (INPUT_IS_BTN_PRESSED(InputData_Data.btnPrev) && InputData_Data.btnNext == INPUT_BTN_UP));
@@ -165,10 +160,11 @@ void Input_Handle(InputData_Raw inputRawIn)
         }
         case UI_SCR_PEDAL_EDIT:
         {
-            bool heldRotaryLongEnough = INPUT_IS_BTN_PRESSED(InputData_Data.rotaryBtn) && tick - Input_BtnDownTimestamps.rotary >= 500;
-            if (timeSinceScreenChange >= 500 && heldRotaryLongEnough)
+            bool heldRotaryLongEnough = INPUT_IS_BTN_PRESSED(InputData_Data.rotaryBtn) && tick - Input_BtnDownTimestamps.rotary >= 1000;
+            if (tick - Input_ScreenChangeTimestamp >= 1000 && heldRotaryLongEnough)
             {
-                UI_CurrentScreenId = UI_SCR_PEDALBOARD;
+                Pedalboard_IgnoreInputCounter = 1;
+                UI_CurrentScreenId            = UI_SCR_PEDALBOARD;
                 break;
             }
 
@@ -191,4 +187,16 @@ void Input_Handle(InputData_Raw inputRawIn)
 
         default: break;
     }
+
+    if (UI_CurrentScreenId != Input_LastScreenId)
+    {
+        // InputData_DataRawPrev = (InputData_Raw){};
+        // rawCurr               = (InputData_Raw){};
+
+        // InputData_Data = (InputData){
+        //     .rotaryDir = INPUT_DIR_NULL
+        // };
+        Input_ScreenChangeTimestamp = tick;
+    }
+    Input_LastScreenId = UI_CurrentScreenId;
 }

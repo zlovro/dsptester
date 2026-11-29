@@ -14,7 +14,7 @@
 
 #include <gfx/ui_common.h>
 #include <gfx/st7920.h>
-#include <pedalboard.h>
+#include <screens/pedalboard.h>
 #include <stdio.h>
 
 void Effect_EqInit(Effect_Eq *fx)
@@ -60,7 +60,7 @@ void Effect_EqDraw(Effect_Eq *fx)
 
         constexpr int faderLineStartY = startY + 2;
         constexpr int faderLineHeight = eqBandFaderHeight - 4;
-        constexpr int faderLineEndY = faderLineStartY + faderLineHeight - 1;
+        constexpr int faderLineEndY   = faderLineStartY + faderLineHeight - 1;
 
         constexpr int faderLineCenterY = faderLineStartY + 1 + faderLineHeight / 2;
 

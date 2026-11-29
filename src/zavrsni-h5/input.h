@@ -67,8 +67,9 @@ typedef struct InputData_Raw
 } InputData_Raw;
 
 extern InputData InputData_Data;
+extern u32       Input_ScreenChangeTimestamp;
 
 // converts values from InputData_DataRaw to InputData_Data
-extern void Input_Handle(InputData_Raw inputRawIn);
+extern void Input_Handle(InputData_Raw rawCurr);
 
 #endif //INPUT_H

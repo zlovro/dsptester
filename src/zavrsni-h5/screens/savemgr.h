@@ -6,4 +6,7 @@
 #ifndef SAVEMGR_H
 #define SAVEMGR_H
 
+void SaveManager_Draw();
+void SaveManager_Save();
+
 #endif //SAVEMGR_H

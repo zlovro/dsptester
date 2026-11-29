@@ -6,23 +6,25 @@
   - pitch shifter
 
 - UI:
-  - fix pot system (InitMany etc.):
-    - add common Draw function which draws horizontal pots for regular pedals
-  - DS UI
-  - EQ UI:
-    - hardcode Q factor 
-  - Noisegate UI
-  - any fx UI
+  - ~~fix pot system (InitMany etc.):~~
+    - ~~add common Draw function which draws horizontal pots for regular pedals~~
+  - ~~DS UI~~
+  - ~~EQ UI:~~
+    - ~~hardcode Q factor~~ 
+  - ~~Noisegate UI~~
+  - ~~any fx UI~~
   - ~~Fix InvertRegion~~
-  - Pedal selection and modification
+  - ~~Pedal selection and modification~~
+  - alg. pedal and ON/OFF icons
 
 - Pedalboard:
   - preset saving/loading:
     - ~~IO~~
     - flash writing
-  - presets in general:
-    - almost done
+  - ~~presets in general:~~
+    - ~~almost done~~
   - add ON/OFF rectangle to every pedal
+  - alg. pedal mapping
 
 - abbrev.:
   - EQ - EQ
@@ -37,4 +39,4 @@
   - reverb - RVB
   - delay - DLY
 
-- mini (4x4) font
+- ~~mini (4x4) font~~

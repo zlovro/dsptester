@@ -1166,7 +1166,7 @@ inline void imshow(const cv::Mat &image, const std::map<std::string, std::string
         cv::cvtColor(image2, image2, CV_BGRA2RGBA);
     }
 
-    detail::imshow(image2.data, npy_type, image2.rows, image2.cols, image2.channels(), keywords, out, extent);
+    detail::imshow(image2.data, npy_type, image2.rows, image2.rows, image2.channels(), keywords, out, extent);
 }
 #endif // WITH_OPENCV
 #endif // WITHOUT_NUMPY

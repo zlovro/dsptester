@@ -7,6 +7,7 @@
 
 #include <stdarg.h>
 
+#include "gfx.h"
 #include "input.h"
 #include "ui_common.h"
 
@@ -47,8 +48,15 @@ void Effect_UI_DefaultEditScreen_Init(Effect_UI_DefaultEditScreen *scr, Potentio
     scr->selected = false;
 }
 
+static u32 Effect_UI_DefaultEditScreen_LastDrawnFrame = 0;
+
 void Effect_UI_DefaultEditScreen_Draw(Effect_UI_DefaultEditScreen *scr)
 {
+    if (Effect_UI_DefaultEditScreen_LastDrawnFrame != GFX_FrameCounter - 1)
+    {
+        scr->selected = false;
+    }
+
     for (int i = 0; i < scr->potCount; ++i)
     {
         Potentiometer *pot = scr->pots + i;
@@ -69,6 +77,8 @@ void Effect_UI_DefaultEditScreen_Draw(Effect_UI_DefaultEditScreen *scr)
             }
         }
     }
+
+    Effect_UI_DefaultEditScreen_LastDrawnFrame = GFX_FrameCounter;
 }
 
 void Effect_UI_DefaultEditScreen_HandleInput(Effect_UI_DefaultEditScreen *scr)

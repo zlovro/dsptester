@@ -4,3 +4,16 @@
 //
 
 #include "savemgr.h"
+#include <types.h>
+
+void SaveManager_Draw()
+{
+}
+
+void SaveManager_Save()
+{
+    #if IS_EMU
+
+    #else
+    #endif
+}

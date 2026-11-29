@@ -5,7 +5,7 @@
 
 #include "tuner.h"
 
-#include "gfx/st7920.h"
+#include <gfx/st7920.h>
 
 void Tuner_Init()
 {

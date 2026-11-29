@@ -7,8 +7,8 @@
 
 #include <string.h>
 
-#include "input.h"
-#include "gfx/st7920.h"
+#include <input.h>
+#include <gfx/st7920.h>
 
 char TextEdit_EditBuf[32] = {};
 

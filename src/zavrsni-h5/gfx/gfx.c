@@ -10,10 +10,9 @@
 #include <gfx/ui_common.h>
 #include <gfx/st7920.h>
 
-#include <pedalboard.h>
-
-#include "textedit.h"
-#include "tuner.h"
+#include <screens/pedalboard.h>
+#include <screens/textedit.h>
+#include <screens/tuner.h>
 
 u32 GFX_FrameCounter = 0;
 

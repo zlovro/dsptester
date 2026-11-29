@@ -55,10 +55,13 @@ typedef struct Effect_Blueprint
     char abbrev[4];
 
     EffectId id;
+
+    // max num. of instances
+    u8 maxInstances;
 } Effect_Blueprint;
 
 #define EFFECT_COMMON_DATA(algoType) Effect_CommonData common; algoType algoInstance
-#define EFFECT_BLUEPRINT(_type, _id, _abbrev) \
+#define EFFECT_BLUEPRINT(_type, _id, _abbrev, _maxNum) \
     (Effect_Blueprint){ \
         .instanceSize = sizeof(_type), \
         .id = _id, \
@@ -69,8 +72,8 @@ typedef struct Effect_Blueprint
         .funcProcessAudio = (FuncEffectProcessAudio) (_type ## ProcessAudio), \
         .funcSerialize = (FuncEffectSerialize) (_type ## Serialize), \
         .funcDeserialize = (FuncEffectDeserialize) (_type ## Deserialize), \
+        .maxInstances = _maxNum \
     }
-
 #define EFFECT_POT_COUNT(fx) (sizeof(fx->pots) / sizeof(Potentiometer))
 
 #define EFFECT_GET(t, id, idx) (((struct t*)((Effect_Registry + id)->instances)) + idx)

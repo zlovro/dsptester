@@ -20,7 +20,7 @@ static_assert(PEDALBOARD_ROWS * PEDALBOARD_COLS == PEDALBOARD_PEDAL_COUNT);
 
 #define PEDALBOARD_PEDAL_PADDING 2
 #define PEDALBOARD_PEDAL_WIDTH (3 * (ST7920_MAX_GLYPH_WIDTH + ST7920_FONT_SPACING_X) + 2 * (3 + 1)) // 2 * (3 + 1) width for arrow characters
-#define PEDALBOARD_PEDAL_HEIGHT (ST7920_FONT_HEIGHT + 2 * PEDALBOARD_PEDAL_PADDING)
+#define PEDALBOARD_PEDAL_HEIGHT (ST7920_FONT_HEIGHT + 2 * PEDALBOARD_PEDAL_PADDING + 4)
 
 #define PEDALBOARD_PRESET_MAX_NAME_LENGTH 11
 #define PEDALBOARD_PRESET_COUNT 99
@@ -30,7 +30,15 @@ typedef struct Pedalboard_Preset
     char name[PEDALBOARD_PRESET_MAX_NAME_LENGTH + 1];
 
     // if LSB set: 1st pedal is on, 1 left of LSB is set: 2nd pedal is on etc.
-    u32 activePedals;
+    u8 activePedals;
+
+    // if LSB set: 1st pedal is modded, 1 left of LSB is set: 2nd pedal is modded etc.
+    // used for rendering.
+    u8 modifiedPedals;
+
+    // index of pedal which has foot pedal mapped to it, 0xFF if none
+    // only used for rendering.
+    u8 footMapPedalIdx;
 } Pedalboard_Preset;
 
 extern Pedalboard_Preset  Pedalboard_Presets[];
@@ -40,6 +48,7 @@ extern int                Pedalboard_IgnoreInputCounter;
 extern Effect_CommonData *Pedalboard_Pedals[];
 #define PEDALBOARD_GET(t, idx) ((t*)(Pedalboard_Pedals[idx]))
 
+// pedal thats being hovered over
 extern int  Pedalboard_SelectedPedalIndex;
 extern bool Pedalboard_PresetTextSelected;
 
