@@ -22,14 +22,18 @@
 
 #define ST7920_MAX_GLYPH_WIDTH 8
 
-#define ST7920_FONT_ICON_ARROW_LEFT ((u8)0x01)
-#define ST7920_FONT_ICON_ARROW_RIGHT ((u8)0x02)
-#define ST7920_FONT_ICON_ARROW_UP ((u8)0x03)
-#define ST7920_FONT_ICON_ARROW_DOWN ((u8)0x04)
+typedef unsigned char ST7920_Char;
 
-#define ST7920_FONT_ICON_OFF ((u8)0x80)
-#define ST7920_FONT_ICON_ON ((u8)0x81)
-#define ST7920_FONT_ICON_FOOT ((u8)0x83)
+#define ST7920_FONT_ICON_ARROW_LEFT ((ST7920_Char)0x01)
+#define ST7920_FONT_ICON_ARROW_RIGHT ((ST7920_Char)0x02)
+#define ST7920_FONT_ICON_ARROW_UP ((ST7920_Char)0x03)
+#define ST7920_FONT_ICON_ARROW_DOWN ((ST7920_Char)0x04)
+
+#define ST7920_FONT_ICON_OFF ((ST7920_Char)0x80)
+#define ST7920_FONT_ICON_ON ((ST7920_Char)0x81)
+#define ST7920_FONT_ICON_FOOT ((ST7920_Char)0x83)
+
+#define ST7920_FONT_CHAR_EMPTY ((ST7920_Char)0xFF)
 
 typedef pstruct
 {
@@ -37,8 +41,6 @@ typedef pstruct
     u8 drawingEndInc: 3; // last non empty column
     u8 rows[ST7920_MAX_GLYPH_WIDTH];
 } ST7920_Glyph;
-
-typedef unsigned char ST7920_Char;
 
 #define S (ST7920_Char*)
 

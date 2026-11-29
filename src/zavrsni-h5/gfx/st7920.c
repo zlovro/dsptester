@@ -76,8 +76,8 @@ void ST7920_Seek(u8 x, u8 y)
 void ST7290_SetPixel(int x, int y, bool p)
 {
     int addr             = y * 16 + x / 8;
-    int sub              = 7 - (x & 7);
-    ST7920_BackBuf[addr] = (ST7920_BackBuf[addr] & ~(1 << sub)) | (p << sub);
+    int sub              = 7 - x % 8;
+    ST7920_BackBuf[addr] = ST7920_BackBuf[addr] & ~(1 << sub) | p << sub;
 }
 
 void ST7920_DrawCircleOutline(int cx, int cy, int r)
@@ -140,6 +140,10 @@ void ST7920_DrawChar(ST7920_Char chr)
     ST7920_Glyph *glyph = ST7920_FontGlyphs + (u8) chr;
 
     int glyphWidth = ST7920_GetGlyphWidth(glyph);
+    if (glyphWidth == 0)
+    {
+        return;
+    }
 
     if (ST7920_CursorX + glyphWidth > ST7920_WrapX)
     {
@@ -296,6 +300,11 @@ void ST7920_DrawStringCenteredInRect(ST7920_Char *str, int x, int y, int width, 
 int ST7920_GetGlyphWidth(ST7920_Glyph *g)
 {
     u8 idx = (u8) (g - ST7920_FontGlyphs);
+
+    if (idx == ST7920_FONT_CHAR_EMPTY)
+    {
+        return 0;
+    }
 
     // last 128 characters are treated as images
     if (ST7920_MONOSPACE || idx >= 128)

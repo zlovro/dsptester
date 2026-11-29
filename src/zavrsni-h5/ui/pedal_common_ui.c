@@ -48,11 +48,11 @@ void Pedal_UI_DefaultEditScreen_Init(Pedal_UI_DefaultEditScreen *scr, Potentiome
     scr->selected = false;
 }
 
-static u32 Pedal_UI_DefaultEditScreen_LastDrawnFrame = 0;
+static u32 LastDrawnFrame = 0;
 
 void Pedal_UI_DefaultEditScreen_Draw(Pedal_UI_DefaultEditScreen *scr)
 {
-    if (Pedal_UI_DefaultEditScreen_LastDrawnFrame != GFX_FrameCounter - 1)
+    if (LastDrawnFrame != GFX_FrameCounter - 1)
     {
         scr->selected = false;
     }
@@ -65,20 +65,18 @@ void Pedal_UI_DefaultEditScreen_Draw(Pedal_UI_DefaultEditScreen *scr)
         if (scr->active == pot)
         {
             UIControl_Rect rect = pot->common.rect;
-            ST7920_DrawLineHorizontal(rect.left, rect.bottom, UIControl_Rect_Width(rect));
-            // ST7920_InvertRegion(rect.x0, rect.y0, rect.x1, rect.y1);
-            // ST7920_DrawRectangleOutline1(rect.x0, rect.y0, UIControl_Rect_Width(rect), UIControl_Rect_Height(rect));
+
+            int rw = UIControl_Rect_Width(rect);
+            ST7920_DrawLineHorizontal(rect.left, rect.bottom, rw);
 
             if (scr->selected)
             {
-                ST7920_InvertRegion(rect.x0, rect.y0, rect.x1, rect.y1);
-                // ST7920_DrawLineHorizontal(rect.left, rect.bottom, UIControl_Rect_Width(rect));
-                // ST7920_DrawRectangleOutline1(rect.x0, rect.y0, UIControl_Rect_Width(rect), UIControl_Rect_Height(rect));
+                ST7920_InvertRegion(rect.x0, rect.y0, rect.x1 + 1, rect.y1);
             }
         }
     }
 
-    Pedal_UI_DefaultEditScreen_LastDrawnFrame = GFX_FrameCounter;
+    LastDrawnFrame = GFX_FrameCounter;
 }
 
 void Pedal_UI_DefaultEditScreen_HandleInput(Pedal_UI_DefaultEditScreen *scr)

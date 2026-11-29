@@ -35,6 +35,7 @@ typedef const char *cstr;
 #define min(a, b) ((a) < (b) ? (a) : (b))
 #define max(a, b) ((a) > (b) ? (a) : (b))
 #define clamp(a, mn, mx) ((a) > (mx) ? (mx) : ((a) < (mn) ? (mn) : (a)))
+#define clamp01f(a) clamp(a, -1.0F, 1.0F)
 #define lerp(a, b, t) ((a) + ((b) - (a)) * (t))
 
 #define sq(x) ((x) * (x))

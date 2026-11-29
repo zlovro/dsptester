@@ -21,7 +21,7 @@
 #include <emu.h>
 #endif
 
-Pedalboard_Preset  Pedalboard_Presets[PEDALBOARD_PRESET_COUNT] = {};
+Pedalboard_Preset Pedalboard_Presets[PEDALBOARD_PRESET_COUNT] = {};
 Pedal_CommonData *Pedalboard_Pedals[PEDALBOARD_PEDAL_COUNT]   = {};
 
 Pedalboard_Preset *Pedalboard_ActivePreset = Pedalboard_Presets + 4;
@@ -31,7 +31,7 @@ int  Pedalboard_SelectedPedalIndex = 2;
 bool Pedalboard_PresetTextSelected = false;
 
 // choosing pedal in edit mode
-static bool     Pedalboard_ChoosingPedal = false;
+static bool    Pedalboard_ChoosingPedal = false;
 static PedalId Pedalboard_ChoosingTmpId = PEDAL_ID_INVALID;
 
 void Pedalboard_Init()
@@ -52,7 +52,9 @@ void Pedalboard_Init()
         Pedalboard_Preset preset = {
             .activePedals = 0b100'001,
             // last and first pedal, by default NGT and VOL
-            .footMapPedalIdx = 5 // VOL by default
+            .footMapPedalIdx = 5,
+            // VOL by default,
+            .modifiedPedals = 0b101100,
         };
 
         sprintf(preset.name, "Preset %02d", i + 1);
@@ -63,7 +65,8 @@ void Pedalboard_Init()
 
 void Pedalboard_Draw()
 {
-    if (Pedalboard_PresetTextSelected)
+    bool editingBoard = UI_CurrentScreenId == UI_SCR_PEDALBOARD_EDIT;
+    if (!editingBoard && Pedalboard_PresetTextSelected)
     {
         ST7920_InvertRegion(UI_PRESET_TEXT_X_POS - 1, UI_PRESET_TEXT_Y_POS - 1, UI_PRESET_TEXT_X_POS + ST7920_GetStringWidth(Pedalboard_ActivePreset->name) + 1, UI_PRESET_TEXT_Y_POS - 1 + ST7920_LINE_HEIGHT);
     }
@@ -96,11 +99,12 @@ void Pedalboard_Draw()
 
     char tmp[16];
 
-    bool     isEditing     = UI_CurrentScreenId == UI_SCR_PEDALBOARD_EDIT;
-    bool     choosingPedal = Pedalboard_ChoosingPedal;
+    bool    isEditing     = UI_CurrentScreenId == UI_SCR_PEDALBOARD_EDIT;
+    bool    choosingPedal = Pedalboard_ChoosingPedal;
     PedalId choosingTmpId = Pedalboard_ChoosingTmpId;
 
     u8 activePedals = Pedalboard_ActivePreset->activePedals;
+    u8 moddedPedals = Pedalboard_ActivePreset->modifiedPedals;
     u8 footIdx      = Pedalboard_ActivePreset->footMapPedalIdx;
 
     for (int row = 0, i = 0, y = startY; row < PEDALBOARD_ROWS; ++row, y += PEDALBOARD_PEDAL_HEIGHT + indivPedalSpacingY)
@@ -146,11 +150,16 @@ void Pedalboard_Draw()
                 bool isActive       = (activePedals >> i) & 1;
                 bool isMappedToFoot = i == footIdx;
 
-                ST7920_Char pedalInfo[3] = {
-                    isActive ? ST7920_FONT_ICON_ON : ST7920_FONT_ICON_OFF,
+                ST7920_Char pedalInfo[2] = {
+                    // isActive ? ST7920_FONT_ICON_ON : ST7920_FONT_CHAR_EMPTY,
                     isMappedToFoot ? ST7920_FONT_ICON_FOOT : 0,
                 };
                 ST7920_DrawStringCenteredInRect(pedalInfo, x, y + ST7920_FONT_HEIGHT, PEDALBOARD_PEDAL_WIDTH, 0, false, true);
+
+                if (isActive)
+                {
+                    ST7920_InvertRegion(x + 1, y + 1, x + PEDALBOARD_PEDAL_WIDTH - 1, y + PEDALBOARD_PEDAL_HEIGHT - 1);
+                }
             }
 
             // draw connectors
@@ -163,7 +172,7 @@ void Pedalboard_Draw()
             {
                 const int conn_startX = startX + PEDALBOARD_PEDAL_WIDTH / 2;
                 const int conn_startY = y + PEDALBOARD_PEDAL_HEIGHT + 1;
-                const int conn_endY = conn_startY + 2;
+                const int conn_endY   = conn_startY + 2;
 
                 const int conn_endX = x + PEDALBOARD_PEDAL_WIDTH / 2;
 
@@ -188,11 +197,9 @@ void Pedalboard_Draw()
 
             if (selected && !Pedalboard_PresetTextSelected)
             {
-                ST7920_InvertRegion(x, y, x + PEDALBOARD_PEDAL_WIDTH, y + PEDALBOARD_PEDAL_HEIGHT);
             }
 
-            bool modded = false;
-            ST7920_DrawRectangleOutlineNoCornersDottedEx1(x, y, PEDALBOARD_PEDAL_WIDTH, PEDALBOARD_PEDAL_HEIGHT, modded & !selected);
+            ST7920_DrawRectangleOutlineNoCornersDottedEx1(x, y, PEDALBOARD_PEDAL_WIDTH, PEDALBOARD_PEDAL_HEIGHT, selected);
 
             i++;
         }
@@ -217,8 +224,8 @@ void Pedalboard_InsertNew(int pos, PedalId pedalId)
     Pedal_RegistryEntry *entry = Pedal_Registry + pedalId;
 
     Pedal_Blueprint *bp          = entry->blueprint;
-    void *            instances   = entry->instances;
-    u32               fxSizeBytes = bp->instanceSize;
+    void *           instances   = entry->instances;
+    u32              fxSizeBytes = bp->instanceSize;
 
     int foundInstances = 0;
 
@@ -265,6 +272,12 @@ void Pedalboard_InsertNew(int pos, PedalId pedalId)
 void Pedalboard_SelectNextControl()
 {
     Pedalboard_SelectedPedalIndex++;
+    if (UI_CurrentScreenId == UI_SCR_PEDALBOARD_EDIT && Pedalboard_SelectedPedalIndex >= PEDALBOARD_PEDAL_COUNT)
+    {
+        Pedalboard_SelectedPedalIndex = 0;
+        return;
+    }
+
     if (Pedalboard_PresetTextSelected)
     {
         Pedalboard_SelectedPedalIndex = 0;
@@ -279,6 +292,12 @@ void Pedalboard_SelectNextControl()
 void Pedalboard_SelectPrevControl()
 {
     Pedalboard_SelectedPedalIndex--;
+    if (UI_CurrentScreenId == UI_SCR_PEDALBOARD_EDIT && Pedalboard_SelectedPedalIndex < 0)
+    {
+        Pedalboard_SelectedPedalIndex = PEDALBOARD_PEDAL_COUNT - 1;
+        return;
+    }
+
     if (Pedalboard_PresetTextSelected)
     {
         Pedalboard_SelectedPedalIndex = PEDALBOARD_PEDAL_COUNT - 1;
@@ -369,55 +388,46 @@ void Pedalboard_HandleInput()
     u32  rotaryBtnDuration   = tick - Input_BtnDownTimestamps.rotary;
     bool rotaryBtnShortPress = rotaryBtnDuration < 1000;
 
-    // pedal toggle
-    if (Pedalboard_IgnoreInputCounter == 0 && in.rotaryBtn == INPUT_BTN_UP)
+    Pedal_CommonData *pedal = Pedalboard_Pedals[Pedalboard_SelectedPedalIndex];
+
+    // short press, toggle or edit preset name
+    if (rotaryBtnShortPress)
     {
-        // short press, toggle
-        if (rotaryBtnShortPress)
+        // edit preset name
+        if (in.rotaryBtn == INPUT_BTN_DOWN && Pedalboard_PresetTextSelected)
+        {
+            TextEdit_SetEditString(Pedalboard_ActivePreset->name, PEDALBOARD_PRESET_MAX_NAME_LENGTH);
+            UI_CurrentScreenId = UI_SCR_TEXT_EDIT;
+        }
+        // toggle pedal
+        else if (pedal && !editingBoard && Pedalboard_IgnoreInputCounter == 0 && in.rotaryBtn == INPUT_BTN_UP)
         {
             // XOR = conditional flip, toggle active pedal
             Pedalboard_ActivePreset->activePedals ^= 1 << Pedalboard_SelectedPedalIndex;
         }
     }
 
-    // pedal edit
-    if (in.rotaryBtn == INPUT_BTN_HELD)
+    // pedal choosing
+    if (in.rotaryBtn == INPUT_BTN_DOWN && editingBoard)
     {
-        if (longEnoughInScreen && !rotaryBtnShortPress)
+        if (Pedalboard_ChoosingPedal)
         {
-            if (Pedalboard_PresetTextSelected)
-            {
-                TextEdit_SetEditString(Pedalboard_ActivePreset->name, PEDALBOARD_PRESET_MAX_NAME_LENGTH);
-                UI_CurrentScreenId = UI_SCR_TEXT_EDIT;
-            }
-            else
-            {
-                Pedal_CommonData *pedal = Pedalboard_Pedals[Pedalboard_SelectedPedalIndex];
-
-                if (editingBoard)
-                {
-                    if (Pedalboard_ChoosingPedal)
-                    {
-                        // end of choosing
-                        Pedalboard_InsertNew(Pedalboard_SelectedPedalIndex, Pedalboard_ChoosingTmpId);
-                    }
-                    else
-                    {
-                        // start of choosing
-                        Pedalboard_ChoosingTmpId = pedal ? pedal->id : PEDAL_ID_INVALID;
-                    }
-
-                    Pedalboard_ChoosingPedal = !Pedalboard_ChoosingPedal;
-                }
-                else
-                {
-                    if (pedal)
-                    {
-                        UI_CurrentScreenId = UI_SCR_PEDAL_EDIT;
-                    }
-                }
-            }
+            // end of choosing
+            Pedalboard_InsertNew(Pedalboard_SelectedPedalIndex, Pedalboard_ChoosingTmpId);
         }
+        else
+        {
+            // start of choosing
+            Pedalboard_ChoosingTmpId = pedal ? pedal->id : PEDAL_ID_INVALID;
+        }
+
+        Pedalboard_ChoosingPedal = !Pedalboard_ChoosingPedal;
+    }
+
+    // pedal edit
+    if (longEnoughInScreen && in.rotaryBtn == INPUT_BTN_HELD && !rotaryBtnShortPress && !editingBoard && !Pedalboard_ChoosingPedal && pedal)
+    {
+        UI_CurrentScreenId = UI_SCR_PEDAL_EDIT;
     }
 
     // ignore counter management

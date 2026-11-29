@@ -110,7 +110,7 @@ int main()
     Pedal_RegisterPedals();
     Pedalboard_Init();
 
-    #define TEST_EQ 1
+    #define TEST_EQ 0
 
     #if TEST_EQ
     Pedalboard_ClearSlot(0);
@@ -118,7 +118,7 @@ int main()
 
     Fx_EqBand *bands = ((Pedal_Eq *) Pedalboard_Pedals[0])->fxInstance.bands;
 
-    bands[0].gain = DB_2;
+    bands[0].gain = DB_0;
     bands[1].gain = DB_N20;
     bands[2].gain = DB_6;
     bands[3].gain = DB_20;
@@ -136,7 +136,7 @@ int main()
     UI_CurrentScreenId            = UI_SCR_PEDAL_EDIT;
     #endif
 
-    #define TEST_DS 0
+    #define TEST_DS 1
     #if TEST_DS
     Pedalboard_ClearSlot(0);
     Pedalboard_InsertNew(0, PEDAL_ID_DISTORSION);

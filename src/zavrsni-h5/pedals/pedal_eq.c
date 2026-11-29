@@ -17,13 +17,30 @@
 #include <screens/pedalboard.h>
 #include <stdio.h>
 
+#include "input.h"
+#include "gfx/gfx.h"
+
 void Pedal_EqInit(Pedal_Eq *fx)
 {
     Fx_EqInstance_Init(&fx->fxInstance);
+
+    for (int i = 0; i < PEDAL_FX_EQ_BAND_COUNT; ++i)
+    {
+        fx->faderPos[i] = 0;
+    }
 }
+
+static int  SelectedBand = 0;
+static bool Selected     = true;
+static u32  LastDrawnFrame;
 
 void Pedal_EqDraw(Pedal_Eq *fx)
 {
+    if (LastDrawnFrame != GFX_FrameCounter - 1)
+    {
+        Selected = false;
+    }
+
     constexpr int startX = UI_MARGIN_XY + 1;
     constexpr int startY = UI_MARGIN_XY + 1;
 
@@ -51,14 +68,34 @@ void Pedal_EqDraw(Pedal_Eq *fx)
 
         ST7920_DrawRectangleOutlineNoCorners1(x, startY, eqBandContainerWidth, eqBandContainerHeight);
 
+        // freq value text
         ST7920_DrawStringCenteredInRect(band.freqLabel, x, textRectYTop, eqBandContainerWidth, eqBandTextRectHeight, true, true);
+
+        if (SelectedBand == i)
+        {
+            // higher margin for two digit numbers
+            int underlineTotalMargin = band.freq <= 99 ? 12 : 6;
+
+            int underlineX      = x + underlineTotalMargin / 2;
+            int underlineY      = textRectYTop + eqBandTextRectHeight - 5;
+            int underlineLength = eqBandContainerWidth - underlineTotalMargin;
+
+            if (Selected)
+            {
+                ST7920_InvertRegion(underlineX, textRectYTop + 3, underlineX + underlineLength, underlineY);
+            }
+            else
+            {
+                ST7920_DrawLineHorizontalEx(underlineX, underlineY, underlineLength, false);
+            }
+        }
 
         // fader
         // ST7920_DrawRectangleOutlineDotted1(x, startY, eqBandContainerWidth, eqBandFaderHeight);
 
         int centerX = x + eqBandContainerWidth / 2;
 
-        constexpr int faderLineStartY = startY + 2;
+        constexpr int faderLineStartY = startY + 3;
         constexpr int faderLineHeight = eqBandFaderHeight - 4;
         constexpr int faderLineEndY   = faderLineStartY + faderLineHeight - 1;
 
@@ -71,28 +108,109 @@ void Pedal_EqDraw(Pedal_Eq *fx)
 
         int faderMinorLineX = centerX - faderMinorLineLength / 2;
         ST7920_DrawLineHorizontal(faderMinorLineX, faderLineStartY, faderMinorLineLength);
-        ST7920_DrawLineHorizontal(faderMinorLineX, faderLineCenterY, faderMinorLineLength);
+
+        // adjust for errors with centerY + 1.
+        ST7920_DrawLineHorizontal(faderMinorLineX, faderLineCenterY - 1, faderMinorLineLength);
         ST7920_DrawLineHorizontal(faderMinorLineX, faderLineEndY, faderMinorLineLength);
 
+        // max db label
         char small[4];
         sprintf(small, "%d", PEDAL_EQ_MAX_DB);
         ST7920_StringToSmallString(small);
 
         ST7920_DrawStringAtPosRightJustified(small, faderMinorLineX - 1, faderLineStartY);
 
+        // min db label
         sprintf(small, "%d", PEDAL_EQ_MIN_DB);
         ST7920_StringToSmallString(small);
 
         ST7920_DrawStringAtPosRightJustified(small, faderMinorLineX - 1, faderLineEndY - 7);
 
-        ST7920_DrawStringAtPosRightJustified("\x10", faderMinorLineX - 1, faderLineCenterY - 4);
+        // center db label (small 0)
+        ST7920_DrawStringAtPosRightJustified("\x10", faderMinorLineX - 1, faderLineCenterY - 5);
+
+        // draw current fader position
+        f32 gainDb = 20.0F * log10f(band.gain);
+        f32 t      = (gainDb + PEDAL_EQ_MAX_DB) / (PEDAL_EQ_MAX_DB - PEDAL_EQ_MIN_DB);
+        t          = clamp01f(t);
+
+        // reverse lerp since endY > startY
+        int faderY = roundf(lerp(faderLineEndY, faderLineStartY, t));
+
+        ST7920_DrawRectangleOutline1(faderMinorLineX, faderY - 1, 3, 3);
+        ST7290_SetPixel(centerX, faderY, 0); // hollow out centre.
 
         x += eqBandContainerWidth;
     }
+
+    LastDrawnFrame = GFX_FrameCounter;
 }
 
 void Pedal_EqHandleInput(Pedal_Eq *fx)
 {
+    InputData in = InputData_Data;
+
+    if (in.rotaryDir == INPUT_DIR_L)
+    {
+        if (Selected)
+        {
+            Fx_EqBand *band = &fx->fxInstance.bands[SelectedBand];
+
+            f32 gain = band->gain;
+            gain /= PEDAL_EQ_GAIN_STEP;
+
+            if (gain < PEDAL_EQ_MIN_DB_LIN)
+            {
+                gain = PEDAL_EQ_MIN_DB_LIN;
+            }
+
+            band->gain = gain;
+
+            // update is not needed since only gain changes
+            Fx_EqBandRecalculate(band);
+        }
+        else
+        {
+            SelectedBand--;
+            if (SelectedBand < 0)
+            {
+                SelectedBand = PEDAL_FX_EQ_BAND_COUNT - 1;
+            }
+        }
+    }
+    else if (in.rotaryDir == INPUT_DIR_R)
+    {
+        if (Selected)
+        {
+            Fx_EqBand *band = &fx->fxInstance.bands[SelectedBand];
+
+            f32 gain = band->gain;
+            gain *= PEDAL_EQ_GAIN_STEP;
+
+            if (gain > PEDAL_EQ_MAX_DB_LIN)
+            {
+                gain = PEDAL_EQ_MAX_DB_LIN;
+            }
+
+            band->gain = gain;
+
+            // update is not needed since only gain changes
+            Fx_EqBandRecalculate(band);
+        }
+        else
+        {
+            SelectedBand++;
+            if (SelectedBand >= PEDAL_FX_EQ_BAND_COUNT)
+            {
+                SelectedBand = 0;
+            }
+        }
+    }
+
+    if (in.rotaryBtn == INPUT_BTN_DOWN)
+    {
+        Selected = !Selected;
+    }
 }
 
 void Pedal_EqProcessAudio(Pedal_Eq *fx)

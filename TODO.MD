@@ -1,3 +1,5 @@
+- save modified settings of pedals
+
 - distorsion AA filter
 - ~~processors independent of effects (lowpass, highpass, compressor independent functions)~~
 - effects:

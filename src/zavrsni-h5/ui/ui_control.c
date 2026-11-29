@@ -36,6 +36,10 @@ void Potentiometer_Init(Potentiometer *pot, const char *label, int x, int y, boo
 void Potentiometer_SetPos(Potentiometer *pot, int x, int y, bool posIsCentre)
 {
     int wh = max(ST7920_GetStringWidth(pot->label), POTENTIOMETER_WH) + 2;
+    if (wh % 2 == 0)
+    {
+        wh++;
+    }
 
     pot->width = wh;
 

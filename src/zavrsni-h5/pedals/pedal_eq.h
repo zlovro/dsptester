@@ -14,12 +14,20 @@
 typedef pstruct Pedal_Eq
 {
     PEDAL_COMMON_DATA(Fx_EqInstance);
+
+    u8 faderPos[PEDAL_FX_EQ_BAND_COUNT];
 } Pedal_Eq;
 
 #define PEDAL_EQ_MAX_DB 20
 #define PEDAL_EQ_MIN_DB (-PEDAL_EQ_MAX_DB)
+
+#define PEDAL_EQ_MAX_DB_LIN DB_20
+#define PEDAL_EQ_MIN_DB_LIN DB_N20
+
 #define PEDAL_EQ_DELTA_DB 12
 #define PEDAL_EQ_DB_LINE_COUNT (1 + (PEDAL_EQ_MAX_DB - PEDAL_EQ_MIN_DB) / PEDAL_EQ_DELTA_DB)
+
+#define PEDAL_EQ_GAIN_STEP DB_1
 
 extern void Pedal_EqInit(Pedal_Eq *fx);
 extern void Pedal_EqDraw(Pedal_Eq *fx);
