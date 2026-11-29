@@ -11,65 +11,16 @@ add_subdirectory(external/SDL EXCLUDE_FROM_ALL)
 
 add_link_options(-Wl,-Map=memory.map)
 
+file(GLOB_RECURSE srcFiles
+        "src/*.h"
+        "src/*.hpp"
+        "src/*.c"
+        "src/*.cpp"
+)
+
 # Create your game executable target as usual
 add_executable(dsptester WIN32
-        src/main.cpp
-        src/zavrsni-h5/gfx/st7920.c
-        src/zavrsni-h5/types.h
-        src/zavrsni-h5/gfx/ui_control.c
-        src/zavrsni-h5/gfx/ui_control.h
-        src/zavrsni-h5/audiofx/effect.c
-        src/zavrsni-h5/audiofx/effect.h
-        src/zavrsni-h5/audiofx/effect_distorsion.c
-        src/zavrsni-h5/audiofx/effect_distorsion.h
-        src/zavrsni-h5/audiofx/effect_eq.c
-        src/zavrsni-h5/audiofx/effect_eq.h
-        src/wavstreamer.cpp
-        src/wavstreamer.hpp
-        src/zavrsni-h5/dsp.c
-        src/zavrsni-h5/dsp.h
-        src/zavrsni-h5/gfx/ui_common.h
-        src/zavrsni-h5/audiofx/algo/fxalgo_xpass.c
-        src/zavrsni-h5/audiofx/algo/fxalgo_xpass.h
-        src/zavrsni-h5/audiofx/algo/fxalgo_fir.c
-        src/zavrsni-h5/audiofx/algo/fxalgo_fir.h
-        src/zavrsni-h5/audiofx/algo/fxalgo_eq.c
-        src/zavrsni-h5/audiofx/algo/fxalgo_eq.h
-        src/zavrsni-h5/screens/pedalboard.c
-        src/zavrsni-h5/screens/pedalboard.h
-        src/zavrsni-h5/audiofx/effect_noisegate.c
-        src/zavrsni-h5/audiofx/effect_noisegate.h
-        src/zavrsni-h5/audiofx/effect_volume.c
-        src/zavrsni-h5/audiofx/effect_volume.h
-        src/zavrsni-h5/audiofx/effect_chorus.c
-        src/zavrsni-h5/audiofx/effect_chorus.h
-        src/zavrsni-h5/audiofx/effect_delay.c
-        src/zavrsni-h5/audiofx/effect_delay.h
-        src/zavrsni-h5/audiofx/algo/fxalgo_noisegate.c
-        src/zavrsni-h5/audiofx/algo/fxalgo_noisegate.h
-        src/zavrsni-h5/audiofx/algo/fxalgo_volume.c
-        src/zavrsni-h5/audiofx/algo/fxalgo_volume.h
-        src/zavrsni-h5/input.c
-        src/zavrsni-h5/input.h
-        src/zavrsni-h5/audiofx/algo/fxalgo_ds.c
-        src/zavrsni-h5/audiofx/algo/fxalgo_ds.h
-        src/zavrsni-h5/iohelper.c
-        src/zavrsni-h5/iohelper.h
-        src/zavrsni-h5/gfx/gfx.c
-        src/zavrsni-h5/gfx/gfx.h
-        src/zavrsni-h5/gfx/ui_common.c
-        src/zavrsni-h5/audiofx/algo/fxalgo_mrms.c
-        src/zavrsni-h5/audiofx/algo/fxalgo_mrms.h
-        src/zavrsni-h5/gfx/effect_common_ui.c
-        src/zavrsni-h5/gfx/effect_common_ui.h
-        src/emu.c
-        src/emu.h
-        src/zavrsni-h5/screens/tuner.c
-        src/zavrsni-h5/screens/tuner.h
-        src/zavrsni-h5/screens/savemgr.c
-        src/zavrsni-h5/screens/savemgr.h
-        src/zavrsni-h5/screens/textedit.c
-        src/zavrsni-h5/screens/textedit.h
+        ${srcFiles}
 )
 
 file(GLOB_RECURSE zavrsni-h5-src

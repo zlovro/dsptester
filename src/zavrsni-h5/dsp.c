@@ -7,7 +7,7 @@
 
 #include <math.h>
 
-#include "audiofx/effect_distorsion.h"
+#include "pedals/pedal_distorsion.h"
 
 f32 DSP_WorkBuf[DSP_CHUNK_SIZE] = {};
 
@@ -17,12 +17,12 @@ void DSP_Init()
 
 void DSP_Process()
 {
-    Effect_Distorsion *ds = EFFECT_GET(Effect_Distorsion, EFFECT_ID_DISTORSION, 0);
+    Pedal_Distorsion *ds = PEDAL_GET(Pedal_Distorsion, PEDAL_ID_DISTORSION, 0);
 
-    // Effect_Algo_AA(&fir, DSP_WorkBuf, DSP_CHUNK_SIZE);
+    // Fx_AA(&fir, DSP_WorkBuf, DSP_CHUNK_SIZE);
 
     ds->potDistorsion.value = 1.0F;
     ds->potGain.value       = 1.0F;
 
-    Effect_DistorsionProcessAudio(ds);
+    Pedal_DistorsionProcessAudio(ds);
 }

@@ -7,7 +7,7 @@
 #define IOHELPER_H
 
 #include <types.h>
-#include <audiofx/effect.h>
+#include <pedals/pedal.h>
 
 #define IO_DefFunc(t) \
     static inline u32 IO_Write_ ## t (t x, void* buf) \
@@ -19,6 +19,6 @@
 
 IO_DefFunc(f32);
 IO_DefFunc(u16);
-IO_DefFunc(EffectId);
+IO_DefFunc(PedalId);
 
 #endif //IOHELPER_H

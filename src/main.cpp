@@ -7,8 +7,7 @@
 #include <matplotlibcpp.h>
 
 #include "wavstreamer.hpp"
-#include "../main.hpp"
-
+#include "main.hpp"
 
 namespace plt = matplotlibcpp;
 
@@ -16,13 +15,16 @@ extern "C"
 {
     #include <emu.h>
 
+    #include <zavrsni-h5/pedals/pedal.h>
     #include <zavrsni-h5/dsp.h>
     #include <zavrsni-h5/gfx/gfx.h>
-    #include <zavrsni-h5/gfx/ui_common.h>
+    #include <zavrsni-h5/ui/ui_common.h>
     #include <zavrsni-h5/gfx/st7920.h>
     #include <zavrsni-h5/screens/pedalboard.h>
     #include <zavrsni-h5/input.h>
     #include <zavrsni-h5/screens/textedit.h>
+
+    #include <zavrsni-h5/pedals/pedal_eq.h>
 
     #include <fftw3.h>
 }
@@ -50,7 +52,7 @@ int main()
     #if TEST_IO
 
     DSP_Init();
-    Effect_RegisterEffects();
+    Pedal_RegisterPedals();
     Pedalboard_Init();
 
     void* serialized;
@@ -65,14 +67,14 @@ int main()
 
     DSP_WorkBuf[0] = 1;
 
-    Effect_RegisterEffects();
+    Pedal_RegisterPedals();
 
-    Effect_Eq *eq = (Effect_Eq *) Effect_Registry[EFFECT_ID_EQ].instances;
-    Effect_EqBandUpdateByFreq(eq, 50, 0.1, 10);
-    Effect_EqBandUpdateByFreq(eq, 400, 2, 10);
-    Effect_EqBandUpdateByFreq(eq, 1600, 10, 10);
+    Pedal_Eq *eq = (Pedal_Eq *) Pedal_Registry[PEDAL_ID_EQ].instances;
+    Pedal_EqBandUpdateByFreq(eq, 50, 0.1, 10);
+    Pedal_EqBandUpdateByFreq(eq, 400, 2, 10);
+    Pedal_EqBandUpdateByFreq(eq, 1600, 10, 10);
 
-    Effect_EqProcessAudio(eq);
+    Pedal_EqProcessAudio(eq);
 
     EMU_PlotFFT(DSP_WorkBuf, DSP_CHUNK_SIZE);
 
@@ -105,14 +107,21 @@ int main()
     DSP_Init();
     // EMU_WAVPlay();
 
-    Effect_RegisterEffects();
+    Pedal_RegisterPedals();
     Pedalboard_Init();
 
-    #define TEST_EQ 0
+    #define TEST_EQ 1
 
     #if TEST_EQ
     Pedalboard_ClearSlot(0);
-    Pedalboard_InsertNew(0, EFFECT_ID_EQ);
+    Pedalboard_InsertNew(0, PEDAL_ID_EQ);
+
+    Fx_EqBand *bands = ((Pedal_Eq *) Pedalboard_Pedals[0])->fxInstance.bands;
+
+    bands[0].gain = DB_2;
+    bands[1].gain = DB_N20;
+    bands[2].gain = DB_6;
+    bands[3].gain = DB_20;
 
     Pedalboard_SelectedPedalIndex = 0;
     UI_CurrentScreenId            = UI_SCR_PEDAL_EDIT;
@@ -121,7 +130,7 @@ int main()
     #define TEST_NGT 0
     #if TEST_NGT
     Pedalboard_ClearSlot(0);
-    Pedalboard_InsertNew(0, EFFECT_ID_NOISEGATE);
+    Pedalboard_InsertNew(0, PEDAL_ID_NOISEGATE);
 
     Pedalboard_SelectedPedalIndex = 0;
     UI_CurrentScreenId            = UI_SCR_PEDAL_EDIT;
@@ -130,7 +139,7 @@ int main()
     #define TEST_DS 0
     #if TEST_DS
     Pedalboard_ClearSlot(0);
-    Pedalboard_InsertNew(0, EFFECT_ID_DISTORSION);
+    Pedalboard_InsertNew(0, PEDAL_ID_DISTORSION);
 
     Pedalboard_SelectedPedalIndex = 0;
     UI_CurrentScreenId            = UI_SCR_PEDAL_EDIT;

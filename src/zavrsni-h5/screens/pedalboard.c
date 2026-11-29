@@ -13,16 +13,16 @@
 #include <iohelper.h>
 #include <screens/textedit.h>
 #include <gfx/st7920.h>
-#include <audiofx/effect_distorsion.h>
-#include <audiofx/effect_noisegate.h>
-#include <gfx/ui_common.h>
+#include <pedals/pedal_distorsion.h>
+#include <pedals/pedal_noisegate.h>
+#include <ui/ui_common.h>
 
 #if IS_EMU
 #include <emu.h>
 #endif
 
 Pedalboard_Preset  Pedalboard_Presets[PEDALBOARD_PRESET_COUNT] = {};
-Effect_CommonData *Pedalboard_Pedals[PEDALBOARD_PEDAL_COUNT]   = {};
+Pedal_CommonData *Pedalboard_Pedals[PEDALBOARD_PEDAL_COUNT]   = {};
 
 Pedalboard_Preset *Pedalboard_ActivePreset = Pedalboard_Presets + 4;
 
@@ -32,20 +32,20 @@ bool Pedalboard_PresetTextSelected = false;
 
 // choosing pedal in edit mode
 static bool     Pedalboard_ChoosingPedal = false;
-static EffectId Pedalboard_ChoosingTmpId = EFFECT_ID_INVALID;
+static PedalId Pedalboard_ChoosingTmpId = PEDAL_ID_INVALID;
 
 void Pedalboard_Init()
 {
-    if (!Effect_RegistryDone)
+    if (!Pedal_RegistryDone)
     {
-        // Pedalboard must be initialized after all effects are registered
+        // Pedalboard must be initialized after all pedals are registered
         assert(false);
     }
 
-    Pedalboard_InsertNew(0, EFFECT_ID_NOISEGATE);
-    Pedalboard_InsertNew(1, EFFECT_ID_DISTORSION);
-    Pedalboard_InsertNew(2, EFFECT_ID_EQ);
-    Pedalboard_InsertNew(5, EFFECT_ID_VOLUME);
+    Pedalboard_InsertNew(0, PEDAL_ID_NOISEGATE);
+    Pedalboard_InsertNew(1, PEDAL_ID_DISTORSION);
+    Pedalboard_InsertNew(2, PEDAL_ID_EQ);
+    Pedalboard_InsertNew(5, PEDAL_ID_VOLUME);
 
     for (int i = 0; i < PEDALBOARD_PRESET_COUNT; ++i)
     {
@@ -63,6 +63,11 @@ void Pedalboard_Init()
 
 void Pedalboard_Draw()
 {
+    if (Pedalboard_PresetTextSelected)
+    {
+        ST7920_InvertRegion(UI_PRESET_TEXT_X_POS - 1, UI_PRESET_TEXT_Y_POS - 1, UI_PRESET_TEXT_X_POS + ST7920_GetStringWidth(Pedalboard_ActivePreset->name) + 1, UI_PRESET_TEXT_Y_POS - 1 + ST7920_LINE_HEIGHT);
+    }
+
     constexpr int availableSpaceX = ST7920_WIDTH - 2 * UI_MARGIN_XY - 2 * PEDALBOARD_MARGIN;
     constexpr int avaiableSpaceY  = ST7920_HEIGHT - UI_MARGIN_HEADER_Y - UI_MARGIN_XY - PEDALBOARD_MARGIN * 2;
 
@@ -93,7 +98,7 @@ void Pedalboard_Draw()
 
     bool     isEditing     = UI_CurrentScreenId == UI_SCR_PEDALBOARD_EDIT;
     bool     choosingPedal = Pedalboard_ChoosingPedal;
-    EffectId choosingTmpId = Pedalboard_ChoosingTmpId;
+    PedalId choosingTmpId = Pedalboard_ChoosingTmpId;
 
     u8 activePedals = Pedalboard_ActivePreset->activePedals;
     u8 footIdx      = Pedalboard_ActivePreset->footMapPedalIdx;
@@ -104,10 +109,10 @@ void Pedalboard_Draw()
         {
             char *abbrev;
 
-            Effect_CommonData *pedal = Pedalboard_Pedals[i];
+            Pedal_CommonData *pedal = Pedalboard_Pedals[i];
             if (pedal)
             {
-                Effect_Blueprint *pedalBlueprint = Effect_Registry[pedal->id].blueprint;
+                Pedal_Blueprint *pedalBlueprint = Pedal_Registry[pedal->id].blueprint;
 
                 abbrev = pedalBlueprint->abbrev;
             }
@@ -121,13 +126,13 @@ void Pedalboard_Draw()
             char *txtToDraw = abbrev;
             if (choosingPedal && selected && isEditing)
             {
-                if (choosingTmpId >= EFFECT_COUNT)
+                if (choosingTmpId >= PEDAL_COUNT)
                 {
                     abbrev = "--";
                 }
                 else
                 {
-                    abbrev = Effect_Registry[choosingTmpId].blueprint->abbrev;
+                    abbrev = Pedal_Registry[choosingTmpId].blueprint->abbrev;
                 }
 
                 sprintf(tmp, "%c%s%c", ST7920_FONT_ICON_ARROW_LEFT, abbrev, ST7920_FONT_ICON_ARROW_RIGHT);
@@ -148,6 +153,7 @@ void Pedalboard_Draw()
                 ST7920_DrawStringCenteredInRect(pedalInfo, x, y + ST7920_FONT_HEIGHT, PEDALBOARD_PEDAL_WIDTH, 0, false, true);
             }
 
+            // draw connectors
             if (col < PEDALBOARD_COLS - 1)
             {
                 ST7920_DrawLineHorizontal(x + PEDALBOARD_PEDAL_WIDTH + 1, y + PEDALBOARD_PEDAL_HEIGHT / 2, indivPedalSpacingX - 2);
@@ -157,13 +163,14 @@ void Pedalboard_Draw()
             {
                 const int conn_startX = startX + PEDALBOARD_PEDAL_WIDTH / 2;
                 const int conn_startY = y + PEDALBOARD_PEDAL_HEIGHT + 1;
+                const int conn_endY = conn_startY + 2;
 
                 const int conn_endX = x + PEDALBOARD_PEDAL_WIDTH / 2;
 
                 // ST7290_SetPixel(conn_endX, conn_startY - 1, 0);
 
                 int k = conn_startY;
-                for (; k < conn_startY + indivPedalSpacingY / 2; k++)
+                for (; k <= conn_endY; k++)
                 {
                     ST7290_SetPixel(conn_endX, k, 1);
                 }
@@ -190,20 +197,16 @@ void Pedalboard_Draw()
             i++;
         }
     }
-
-    if (Pedalboard_PresetTextSelected)
-    {
-    }
 }
 
-void Pedalboard_InsertExisting(int pos, Effect_CommonData *pedal)
+void Pedalboard_InsertExisting(int pos, Pedal_CommonData *pedal)
 {
     Pedalboard_Pedals[pos] = pedal;
 }
 
-void Pedalboard_InsertNew(int pos, EffectId pedalId)
+void Pedalboard_InsertNew(int pos, PedalId pedalId)
 {
-    if (pedalId >= EFFECT_COUNT)
+    if (pedalId >= PEDAL_COUNT)
     {
         Pedalboard_InsertExisting(pos, NULL);
         return;
@@ -211,9 +214,9 @@ void Pedalboard_InsertNew(int pos, EffectId pedalId)
 
     u32 matrix = 0;
 
-    Effect_RegistryEntry *entry = Effect_Registry + pedalId;
+    Pedal_RegistryEntry *entry = Pedal_Registry + pedalId;
 
-    Effect_Blueprint *bp          = entry->blueprint;
+    Pedal_Blueprint *bp          = entry->blueprint;
     void *            instances   = entry->instances;
     u32               fxSizeBytes = bp->instanceSize;
 
@@ -221,13 +224,13 @@ void Pedalboard_InsertNew(int pos, EffectId pedalId)
 
     for (int i = 0; i < PEDALBOARD_PEDAL_COUNT; ++i)
     {
-        Effect_CommonData *pedal = Pedalboard_Pedals[i];
+        Pedal_CommonData *pedal = Pedalboard_Pedals[i];
         if (!pedal)
         {
             continue;
         }
 
-        EffectId id = pedal->id;
+        PedalId id = pedal->id;
 
         if (pedalId == id)
         {
@@ -253,7 +256,7 @@ void Pedalboard_InsertNew(int pos, EffectId pedalId)
         assert(false);
     }
 
-    Effect_CommonData *pedal = instances + firstFreeIdx * fxSizeBytes;
+    Pedal_CommonData *pedal = instances + firstFreeIdx * fxSizeBytes;
     bp->funcInit(pedal);
 
     Pedalboard_InsertExisting(pos, pedal);
@@ -287,8 +290,6 @@ void Pedalboard_SelectPrevControl()
     }
 }
 
-static int Pedalboard_PressedRotaryBtnTs = 0;
-
 void Pedalboard_HandleInput()
 {
     u32 tick;
@@ -314,11 +315,11 @@ void Pedalboard_HandleInput()
 
             if (id == -1)
             {
-                id = EFFECT_ID_INVALID;
+                id = PEDAL_ID_INVALID;
             }
-            else if (id == EFFECT_ID_INVALID - 1)
+            else if (id == PEDAL_ID_INVALID - 1)
             {
-                id = EFFECT_COUNT - 1;
+                id = PEDAL_COUNT - 1;
             }
 
             Pedalboard_ChoosingTmpId = id;
@@ -335,11 +336,11 @@ void Pedalboard_HandleInput()
             int id = Pedalboard_ChoosingTmpId;
             id++;
 
-            if (id == EFFECT_COUNT)
+            if (id == PEDAL_COUNT)
             {
-                id = EFFECT_ID_INVALID;
+                id = PEDAL_ID_INVALID;
             }
-            else if (id == EFFECT_ID_INVALID)
+            else if (id == PEDAL_ID_INVALID)
             {
                 id = 0;
             }
@@ -365,13 +366,7 @@ void Pedalboard_HandleInput()
         }
     }
 
-    // ts recording of rotary button
-    if (in.rotaryBtn == INPUT_BTN_DOWN)
-    {
-        Pedalboard_PressedRotaryBtnTs = tick;
-    }
-
-    u32  rotaryBtnDuration   = tick - Pedalboard_PressedRotaryBtnTs;
+    u32  rotaryBtnDuration   = tick - Input_BtnDownTimestamps.rotary;
     bool rotaryBtnShortPress = rotaryBtnDuration < 1000;
 
     // pedal toggle
@@ -397,7 +392,7 @@ void Pedalboard_HandleInput()
             }
             else
             {
-                Effect_CommonData *pedal = Pedalboard_Pedals[Pedalboard_SelectedPedalIndex];
+                Pedal_CommonData *pedal = Pedalboard_Pedals[Pedalboard_SelectedPedalIndex];
 
                 if (editingBoard)
                 {
@@ -409,7 +404,7 @@ void Pedalboard_HandleInput()
                     else
                     {
                         // start of choosing
-                        Pedalboard_ChoosingTmpId = pedal ? pedal->id : EFFECT_ID_INVALID;
+                        Pedalboard_ChoosingTmpId = pedal ? pedal->id : PEDAL_ID_INVALID;
                     }
 
                     Pedalboard_ChoosingPedal = !Pedalboard_ChoosingPedal;
@@ -437,19 +432,19 @@ void Pedalboard_HandleInput()
 
 void Pedalboard_StateSerialize(void **outBufPtr)
 {
-    u32 idSize    = sizeof(EffectId) * PEDALBOARD_PEDAL_COUNT;
+    u32 idSize    = sizeof(PedalId) * PEDALBOARD_PEDAL_COUNT;
     u32 allocSize = idSize;
 
     for (int i = 0; i < PEDALBOARD_PEDAL_COUNT; ++i)
     {
-        Effect_CommonData *pedal = Pedalboard_Pedals[i];
+        Pedal_CommonData *pedal = Pedalboard_Pedals[i];
         if (!pedal)
         {
             continue;
         }
 
-        EffectId          id = pedal->id;
-        Effect_Blueprint *bp = Effect_Registry[id].blueprint;
+        PedalId          id = pedal->id;
+        Pedal_Blueprint *bp = Pedal_Registry[id].blueprint;
 
         allocSize += bp->funcSerialize(NULL, NULL);
     }
@@ -462,18 +457,18 @@ void Pedalboard_StateSerialize(void **outBufPtr)
 
     for (int i = 0; i < PEDALBOARD_PEDAL_COUNT; ++i)
     {
-        Effect_CommonData *pedal = Pedalboard_Pedals[i];
+        Pedal_CommonData *pedal = Pedalboard_Pedals[i];
         if (pedal)
         {
-            bufIdPtr += IO_Write_EffectId(pedal->id, bufIdPtr);
+            bufIdPtr += IO_Write_PedalId(pedal->id, bufIdPtr);
 
-            Effect_Blueprint *bp = Effect_Registry[pedal->id].blueprint;
+            Pedal_Blueprint *bp = Pedal_Registry[pedal->id].blueprint;
 
             bufDatPtr += bp->funcSerialize(pedal, bufDatPtr);
         }
         else
         {
-            bufIdPtr += IO_Write_EffectId(EFFECT_ID_INVALID, bufIdPtr);
+            bufIdPtr += IO_Write_PedalId(PEDAL_ID_INVALID, bufIdPtr);
         }
     }
 }
@@ -483,10 +478,10 @@ void Pedalboard_StateDeserialize(void *inBuf)
     Pedalboard_ClearAll();
 
     void *tmp = inBuf;
-    for (int i = 0; i < PEDALBOARD_PEDAL_COUNT; ++i, tmp += sizeof(EffectId))
+    for (int i = 0; i < PEDALBOARD_PEDAL_COUNT; ++i, tmp += sizeof(PedalId))
     {
-        EffectId id = IO_ReadToVal_EffectId(tmp);
-        if (id == EFFECT_ID_INVALID)
+        PedalId id = IO_ReadToVal_PedalId(tmp);
+        if (id == PEDAL_ID_INVALID)
         {
             continue;
         }
@@ -496,13 +491,13 @@ void Pedalboard_StateDeserialize(void *inBuf)
 
     for (int i = 0; i < PEDALBOARD_PEDAL_COUNT; ++i)
     {
-        Effect_CommonData *pedal = Pedalboard_Pedals[i];
+        Pedal_CommonData *pedal = Pedalboard_Pedals[i];
         if (!pedal)
         {
             continue;
         }
 
-        Effect_Blueprint *bp = Effect_Registry[pedal->id].blueprint;
+        Pedal_Blueprint *bp = Pedal_Registry[pedal->id].blueprint;
         tmp += bp->funcDeserialize(pedal, tmp);
     }
 }

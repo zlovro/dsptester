@@ -66,6 +66,13 @@ typedef struct InputData_Raw
     bool rotaryBtn: 1;
 } InputData_Raw;
 
+typedef struct Input_BtnDownTimestampData
+{
+    u32 rotary, next, prev, editBoard;
+} Input_BtnDownTimestampData;
+
+extern Input_BtnDownTimestampData Input_BtnDownTimestamps;
+
 extern InputData InputData_Data;
 extern u32       Input_ScreenChangeTimestamp;
 

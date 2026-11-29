@@ -7,7 +7,7 @@
 
 #include <stdio.h>
 
-#include <gfx/ui_common.h>
+#include <ui/ui_common.h>
 #include <gfx/st7920.h>
 
 #include <screens/pedalboard.h>
@@ -45,11 +45,6 @@ void GFX_Draw()
 
             ST7920_DrawStringAtPosRightJustified(presetIdxStr, ST7920_WIDTH - ST7920_ORIGIN_X - UI_GENERIC_MARGIN, UI_PRESET_TEXT_Y_POS);
 
-            if (Pedalboard_PresetTextSelected)
-            {
-                ST7920_InvertRegion(UI_PRESET_TEXT_X_POS - 1, UI_PRESET_TEXT_Y_POS - 1, UI_PRESET_TEXT_X_POS + ST7920_GetStringWidth(Pedalboard_ActivePreset->name) + 1, UI_PRESET_TEXT_Y_POS - 1 + ST7920_LINE_HEIGHT);
-            }
-
             Pedalboard_Draw();
             break;
         }
@@ -75,8 +70,8 @@ void GFX_Draw()
 
         case UI_SCR_PEDAL_EDIT:
         {
-            Effect_CommonData *pedal = Pedalboard_Pedals[Pedalboard_SelectedPedalIndex];
-            Effect_Blueprint * bp    = Effect_Registry[pedal->id].blueprint;
+            Pedal_CommonData *pedal = Pedalboard_Pedals[Pedalboard_SelectedPedalIndex];
+            Pedal_Blueprint * bp    = Pedal_Registry[pedal->id].blueprint;
 
             bp->funcDraw(pedal);
             break;
