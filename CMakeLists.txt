@@ -53,9 +53,9 @@ include_directories(dsptester
 )
 
 set_target_properties(dsptester PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${PROJECT_SOURCE_DIR}/run)
-set_target_properties(zavrsni-h5-lib PROPERTIES
-        LIBRARY_OUTPUT_DIRECTORY ${PROJECT_SOURCE_DIR}/lib
-        ARCHIVE_OUTPUT_DIRECTORY ${PROJECT_SOURCE_DIR}/lib)
+#set_target_properties(zavrsni-h5-lib PROPERTIES
+#        LIBRARY_OUTPUT_DIRECTORY ${PROJECT_SOURCE_DIR}/lib
+#        ARCHIVE_OUTPUT_DIRECTORY ${PROJECT_SOURCE_DIR}/lib)
 
 add_custom_command(TARGET zavrsni-h5-lib POST_BUILD
-        COMMAND size ${PROJECT_SOURCE_DIR}/lib/libzavrsni-h5-lib.a --totals)
+        COMMAND size ${PROJECT_SOURCE_DIR}/cmake-build-debug/libzavrsni-h5-lib.a --totals)
