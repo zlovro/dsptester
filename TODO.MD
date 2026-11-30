@@ -1,6 +1,8 @@
-- save modified settings of pedals
+- value meter foot map icon (empty when foot pedal down, filled when foot pedal up) next to pedal
 
-- distorsion AA filter
+- ~~save modified settings of pedals~~ (removed feature)
+
+- ~~distorsion AA filter~~
 - ~~processors independent of effects (lowpass, highpass, compressor independent functions)~~
 - effects:
   - compressor
@@ -17,7 +19,7 @@
   - ~~any fx UI~~
   - ~~Fix InvertRegion~~
   - ~~Pedal selection and modification~~
-  - alg. pedal and ON/OFF icons
+  - ~~alg. pedal and ON/OFF icons~~
 
 - Pedalboard:
   - preset saving/loading:
@@ -25,7 +27,7 @@
     - flash writing
   - ~~presets in general:~~
     - ~~almost done~~
-  - add ON/OFF rectangle to every pedal
+  - ~~add ON/OFF rectangle to every pedal~~
   - alg. pedal mapping
 
 - abbrev.:

@@ -26,7 +26,7 @@ typedef struct Fx_MovingRMSInstance
     f32 outSq;
 } Fx_MovingRMSInstance;
 
-extern void Fx_MovingRMSInstance_Init(Fx_MovingRMSInstance *instance, u16 sampleCount);
-extern f32 Fx_MovingRMSSingleshot(Fx_MovingRMSInstance *instance, f32 sample);
+void Fx_MovingRMSInstance_Init(Fx_MovingRMSInstance *instance, u16 sampleCount);
+f32 Fx_MovingRMSSingleshot(Fx_MovingRMSInstance *instance, f32 sample);
 
 #endif //FX_MRMS_H

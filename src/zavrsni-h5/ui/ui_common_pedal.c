@@ -3,7 +3,7 @@
 // Copyright (c) 2026 lovro. All rights reserved.
 //
 
-#include "pedal_common_ui.h"
+#include "ui_common_pedal.h"
 #include "ui_common.h"
 
 #include <stdarg.h>

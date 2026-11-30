@@ -16,7 +16,7 @@ typedef struct
     int  head;
 } Fx_FIRInstance;
 
-extern void Fx_FIRInstance_Init(Fx_FIRInstance *instance, f32 *coeffs, int nCoeff, f32 *state);
-extern void Fx_FIR(Fx_FIRInstance *instance);
+void Fx_FIRInstance_Init(Fx_FIRInstance *instance, f32 *coeffs, int nCoeff, f32 *state);
+void Fx_FIR(Fx_FIRInstance *instance);
 
 #endif //FX_FIR_H

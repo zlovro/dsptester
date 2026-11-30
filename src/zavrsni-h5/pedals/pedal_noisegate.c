@@ -7,7 +7,7 @@
 
 #include "iohelper.h"
 
-#include <ui/pedal_common_ui.h>
+#include <ui/ui_common_pedal.h>
 
 static Pedal_UI_DefaultEditScreen Screen;
 

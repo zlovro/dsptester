@@ -17,6 +17,8 @@
 #include <pedals/pedal_noisegate.h>
 #include <ui/ui_common.h>
 
+#include "gfx/gfx.h"
+
 #if IS_EMU
 #include <emu.h>
 #endif
@@ -68,7 +70,20 @@ void Pedalboard_Draw()
     bool editingBoard = UI_CurrentScreenId == UI_SCR_PEDALBOARD_EDIT;
     if (!editingBoard && Pedalboard_PresetTextSelected)
     {
-        ST7920_InvertRegion(UI_PRESET_TEXT_X_POS - 1, UI_PRESET_TEXT_Y_POS - 1, UI_PRESET_TEXT_X_POS + ST7920_GetStringWidth(Pedalboard_ActivePreset->name) + 1, UI_PRESET_TEXT_Y_POS - 1 + ST7920_LINE_HEIGHT);
+        char presetNameRender[PEDALBOARD_PRESET_MAX_NAME_LENGTH + 1] = {};
+        strcpy(presetNameRender, Pedalboard_ActivePreset->name);
+
+        for (int i = PEDALBOARD_PRESET_MAX_NAME_LENGTH; i >= 0; --i)
+        {
+            char c = presetNameRender[i];
+            if (c && c != ' ')
+            {
+                presetNameRender[i + 1] = 0;
+                break;
+            }
+        }
+
+        ST7920_InvertRegion(UI_PRESET_TEXT_X_POS - 1, UI_PRESET_TEXT_Y_POS - 1, UI_PRESET_TEXT_X_POS + ST7920_GetStringWidth(presetNameRender) + 1, UI_PRESET_TEXT_Y_POS - 1 + ST7920_LINE_HEIGHT);
     }
 
     constexpr int availableSpaceX = ST7920_WIDTH - 2 * UI_MARGIN_XY - 2 * PEDALBOARD_MARGIN;
@@ -111,9 +126,15 @@ void Pedalboard_Draw()
     {
         for (int col = 0, x = startX; col < PEDALBOARD_COLS; ++col, x += PEDALBOARD_PEDAL_WIDTH + indivPedalSpacingX)
         {
+            Pedal_CommonData *pedal = Pedalboard_Pedals[i];
+
+            bool isMappedToFoot = i == footIdx;
+            bool selected       = i == selectedPedalIdx;
+            bool isActive       = activePedals >> i & 1;
+
             char *abbrev;
 
-            Pedal_CommonData *pedal = Pedalboard_Pedals[i];
+            // load pedal abbrev
             if (pedal)
             {
                 Pedal_Blueprint *pedalBlueprint = Pedal_Registry[pedal->id].blueprint;
@@ -125,9 +146,16 @@ void Pedalboard_Draw()
                 abbrev = "--";
             }
 
-            bool selected = i == selectedPedalIdx;
-
             char *txtToDraw = abbrev;
+
+            // add foot icon if mapped
+            if (isMappedToFoot)
+            {
+                sprintf(tmp, "%s%c", abbrev, ST7920_FONT_ICON_FOOT);
+                txtToDraw = tmp;
+            }
+
+            // add arrows if editing board
             if (choosingPedal && selected && isEditing)
             {
                 if (choosingTmpId >= PEDAL_COUNT)
@@ -143,23 +171,19 @@ void Pedalboard_Draw()
                 txtToDraw = tmp;
             }
 
-            ST7920_DrawStringCenteredInRect(txtToDraw, x, y, PEDALBOARD_PEDAL_WIDTH, PEDALBOARD_PEDAL_HEIGHT - 4, true, true);
+            // draw pedal label
+            ST7920_DrawStringCenteredInRect(txtToDraw, x, y, PEDALBOARD_PEDAL_WIDTH, PEDALBOARD_PEDAL_HEIGHT, true, true);
 
-            if (pedal)
+            // make pedal white if activated
+            if (pedal && isActive)
             {
-                bool isActive       = (activePedals >> i) & 1;
-                bool isMappedToFoot = i == footIdx;
+                ST7920_InvertRegion(x + 1, y + 1, x + PEDALBOARD_PEDAL_WIDTH - 1, y + PEDALBOARD_PEDAL_HEIGHT - 1);
+            }
 
-                ST7920_Char pedalInfo[2] = {
-                    // isActive ? ST7920_FONT_ICON_ON : ST7920_FONT_CHAR_EMPTY,
-                    isMappedToFoot ? ST7920_FONT_ICON_FOOT : 0,
-                };
-                ST7920_DrawStringCenteredInRect(pedalInfo, x, y + ST7920_FONT_HEIGHT, PEDALBOARD_PEDAL_WIDTH, 0, false, true);
-
-                if (isActive)
-                {
-                    ST7920_InvertRegion(x + 1, y + 1, x + PEDALBOARD_PEDAL_WIDTH - 1, y + PEDALBOARD_PEDAL_HEIGHT - 1);
-                }
+            // draw fat outline if selected
+            if (selected)
+            {
+                ST7920_DrawRectangleOutlineNoCorners1(x - 1, y - 1, PEDALBOARD_PEDAL_WIDTH + 2, PEDALBOARD_PEDAL_HEIGHT + 2);
             }
 
             // draw connectors
@@ -168,6 +192,7 @@ void Pedalboard_Draw()
                 ST7920_DrawLineHorizontal(x + PEDALBOARD_PEDAL_WIDTH + 1, y + PEDALBOARD_PEDAL_HEIGHT / 2, indivPedalSpacingX - 2);
             }
 
+            // draw connectors
             if (col == PEDALBOARD_COLS - 1 && row < PEDALBOARD_ROWS - 1)
             {
                 const int conn_startX = startX + PEDALBOARD_PEDAL_WIDTH / 2;
@@ -195,11 +220,7 @@ void Pedalboard_Draw()
                 ST7920_DrawLineBresenham(conn_startX, k - 1, conn_startX + 2, k - 3);
             }
 
-            if (selected && !Pedalboard_PresetTextSelected)
-            {
-            }
-
-            ST7920_DrawRectangleOutlineNoCornersDottedEx1(x, y, PEDALBOARD_PEDAL_WIDTH, PEDALBOARD_PEDAL_HEIGHT, selected);
+            ST7920_DrawRectangleOutlineEx(x, y, PEDALBOARD_PEDAL_WIDTH, PEDALBOARD_PEDAL_HEIGHT, 1, true, false);
 
             i++;
         }
@@ -215,11 +236,12 @@ void Pedalboard_InsertNew(int pos, PedalId pedalId)
 {
     if (pedalId >= PEDAL_COUNT)
     {
-        Pedalboard_InsertExisting(pos, NULL);
+        // deactivate pedal if its about to be empty
+        Pedalboard_ActivePreset->activePedals &= ~(1 << pos);
+
+        Pedalboard_ClearSlot(pos);
         return;
     }
-
-    u32 matrix = 0;
 
     Pedal_RegistryEntry *entry = Pedal_Registry + pedalId;
 
@@ -227,7 +249,9 @@ void Pedalboard_InsertNew(int pos, PedalId pedalId)
     void *           instances   = entry->instances;
     u32              fxSizeBytes = bp->instanceSize;
 
+
     int foundInstances = 0;
+    u32 matrix         = 0;
 
     for (int i = 0; i < PEDALBOARD_PEDAL_COUNT; ++i)
     {
@@ -309,6 +333,8 @@ void Pedalboard_SelectPrevControl()
     }
 }
 
+// static u32
+
 void Pedalboard_HandleInput()
 {
     u32 tick;
@@ -375,13 +401,26 @@ void Pedalboard_HandleInput()
     // preset selection, btnNext & prev
     if (Pedalboard_IgnoreInputCounter == 0)
     {
+        u32 nextDuration = tick - Input_BtnDownTimestamps.next;
+        u32 prevDuration = tick - Input_BtnDownTimestamps.prev;
+
         if (!INPUT_IS_BTN_PRESSED(in.btnPrev) && in.btnNext == INPUT_BTN_UP)
         {
-            Pedalboard_SelectNextPreset();
+            if (nextDuration < 1000)
+            {
+                Pedalboard_SelectNextPreset();
+            }
         }
         else if (!INPUT_IS_BTN_PRESSED(in.btnNext) && in.btnPrev == INPUT_BTN_UP)
         {
-            Pedalboard_SelectPrevPreset();
+            if (prevDuration < 1000)
+            {
+                Pedalboard_SelectPrevPreset();
+            }
+        }
+
+        if (in.btnNext == INPUT_BTN_HELD && nextDuration > 1000)
+        {
         }
     }
 
@@ -519,8 +558,6 @@ void Pedalboard_SelectNextPreset()
     {
         Pedalboard_ActivePreset = Pedalboard_Presets;
     }
-
-    Pedalboard_RefreshPreset();
 }
 
 void Pedalboard_SelectPrevPreset()
@@ -529,18 +566,5 @@ void Pedalboard_SelectPrevPreset()
     if (Pedalboard_ActivePreset < Pedalboard_Presets)
     {
         Pedalboard_ActivePreset = Pedalboard_Presets + PEDALBOARD_PRESET_COUNT - 1;
-    }
-
-    Pedalboard_RefreshPreset();
-}
-
-void Pedalboard_RefreshPreset()
-{
-    u32 mtx = Pedalboard_ActivePreset->activePedals;
-
-    for (int i = 0; i < PEDALBOARD_PEDAL_COUNT; ++i)
-    {
-        // TODO: pedal ON/OFF
-        bool on = mtx & 1 << i;
     }
 }

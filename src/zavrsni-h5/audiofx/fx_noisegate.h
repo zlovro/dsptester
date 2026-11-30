@@ -28,8 +28,8 @@ typedef struct Fx_NoiseGateInstance
     f32 smoothedGain;
 } Fx_NoiseGateInstance;
 
-extern void Fx_NoiseGateInstance_Init(Fx_NoiseGateInstance *instance, f32 threshold, f32 attackTimeMs, f32 releaseTimeMs, f32 holdTimeMs);
-extern void Fx_NoiseGate(Fx_NoiseGateInstance *instance);
+void Fx_NoiseGateInstance_Init(Fx_NoiseGateInstance *instance, f32 threshold, f32 attackTimeMs, f32 releaseTimeMs, f32 holdTimeMs);
+void Fx_NoiseGate(Fx_NoiseGateInstance *instance);
 
 static inline void Fx_NoiseGateSetAttackRelease(Fx_NoiseGateInstance *instance, f32 attackMs, f32 releaseMs)
 {

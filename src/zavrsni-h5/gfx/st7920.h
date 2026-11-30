@@ -31,7 +31,7 @@ typedef unsigned char ST7920_Char;
 
 #define ST7920_FONT_ICON_OFF ((ST7920_Char)0x80)
 #define ST7920_FONT_ICON_ON ((ST7920_Char)0x81)
-#define ST7920_FONT_ICON_FOOT ((ST7920_Char)0x83)
+#define ST7920_FONT_ICON_FOOT ((ST7920_Char)0x82)
 
 #define ST7920_FONT_CHAR_EMPTY ((ST7920_Char)0xFF)
 

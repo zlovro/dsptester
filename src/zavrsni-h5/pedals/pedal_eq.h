@@ -29,15 +29,15 @@ typedef pstruct Pedal_Eq
 
 #define PEDAL_EQ_GAIN_STEP DB_1
 
-extern void Pedal_EqInit(Pedal_Eq *fx);
-extern void Pedal_EqDraw(Pedal_Eq *fx);
-extern void Pedal_EqHandleInput(Pedal_Eq *fx);
-extern void Pedal_EqProcessAudio(Pedal_Eq *fx);
+void Pedal_EqInit(Pedal_Eq *fx);
+void Pedal_EqDraw(Pedal_Eq *fx);
+void Pedal_EqHandleInput(Pedal_Eq *fx);
+void Pedal_EqProcessAudio(Pedal_Eq *fx);
 
-extern u32 Pedal_EqSerialize(Pedal_Eq *fxIn, void *bufOut);
-extern u32 Pedal_EqDeserialize(Pedal_Eq *fxOut, void *bufIn);
+u32 Pedal_EqSerialize(Pedal_Eq *fxIn, void *bufOut);
+u32 Pedal_EqDeserialize(Pedal_Eq *fxOut, void *bufIn);
 
-extern void Pedal_EqBandUpdate(Pedal_Eq *fx, int band, u16 freq, f32 gain, f32 q);
-extern void Pedal_EqBandUpdateByFreq(Pedal_Eq *fx, u16 searchFreq, f32 gain, f32 q);
+void Pedal_EqBandUpdate(Pedal_Eq *fx, int band, u16 freq, f32 gain, f32 q);
+void Pedal_EqBandUpdateByFreq(Pedal_Eq *fx, u16 searchFreq, f32 gain, f32 q);
 
 #endif //PEDAL_EQ_H

@@ -22,12 +22,12 @@ typedef pstruct Pedal_Distorsion
     POTS_ARRAY(3, potGain, potDistorsion, potVolume);
 } Pedal_Distorsion;
 
-extern void Pedal_DistorsionInit(Pedal_Distorsion *fx);
-extern void Pedal_DistorsionDraw(Pedal_Distorsion *fx);
-extern void Pedal_DistorsionHandleInput(Pedal_Distorsion *fx);
-extern void Pedal_DistorsionProcessAudio(Pedal_Distorsion *fx);
+void Pedal_DistorsionInit(Pedal_Distorsion *fx);
+void Pedal_DistorsionDraw(Pedal_Distorsion *fx);
+void Pedal_DistorsionHandleInput(Pedal_Distorsion *fx);
+void Pedal_DistorsionProcessAudio(Pedal_Distorsion *fx);
 
-extern u32 Pedal_DistorsionSerialize(Pedal_Distorsion *fxIn, void *bufOut);
-extern u32 Pedal_DistorsionDeserialize(Pedal_Distorsion *fxOut, void *bufIn);
+u32 Pedal_DistorsionSerialize(Pedal_Distorsion *fxIn, void *bufOut);
+u32 Pedal_DistorsionDeserialize(Pedal_Distorsion *fxOut, void *bufIn);
 
 #endif //PEDAL_DISTORSION_H

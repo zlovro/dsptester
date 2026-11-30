@@ -39,10 +39,10 @@ typedef pstruct Fx_EqInstance
     Fx_EqBand bands[PEDAL_FX_EQ_BAND_COUNT];
 } Fx_EqInstance;
 
-extern void Fx_EqInstance_Init(Fx_EqInstance *instance);
-extern void Fx_Eq(Fx_EqInstance *instance);
+void Fx_EqInstance_Init(Fx_EqInstance *instance);
+void Fx_Eq(Fx_EqInstance *instance);
 
-extern void Fx_EqBandUpdate(Fx_EqBand *band, u16 freq, f32 gain, f32 q);
-extern void Fx_EqBandRecalculate(Fx_EqBand *band);
+void Fx_EqBandUpdate(Fx_EqBand *band, u16 freq, f32 gain, f32 q);
+void Fx_EqBandRecalculate(Fx_EqBand *band);
 
 #endif //FX_EQ_H

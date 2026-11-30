@@ -21,6 +21,7 @@ file(GLOB_RECURSE srcFiles
 # Create your game executable target as usual
 add_executable(dsptester WIN32
         ${srcFiles}
+        external/font/fontOut.c
 )
 
 file(GLOB_RECURSE zavrsni-h5-src
@@ -28,7 +29,7 @@ file(GLOB_RECURSE zavrsni-h5-src
         "src/zavrsni-h5/*.c"
 )
 
-add_library(zavrsni-h5-lib STATIC ${zavrsni-h5-src})
+add_library(zavrsni-h5-lib STATIC ${zavrsni-h5-src} external/font/fontOut.c)
 
 find_package(Python3 REQUIRED COMPONENTS Interpreter Development)
 

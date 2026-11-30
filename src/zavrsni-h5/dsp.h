@@ -21,7 +21,7 @@
 
 extern f32 DSP_WorkBuf[DSP_CHUNK_SIZE];
 
-extern void DSP_Init();
-extern void DSP_Process();
+void DSP_Init();
+void DSP_Process();
 
 #endif //DSP_H

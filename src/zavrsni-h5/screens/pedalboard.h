@@ -75,25 +75,24 @@ extern int  Pedalboard_SelectedPedalIndex;
 extern bool Pedalboard_PresetTextSelected;
 
 // must be ran after
-extern void Pedalboard_Init();
-extern void Pedalboard_Draw();
+void Pedalboard_Init();
+void Pedalboard_Draw();
 
-extern void Pedalboard_InsertExisting(int pos, Pedal_CommonData *pedal);
-extern void Pedalboard_InsertNew(int pos, PedalId pedalId);
+void Pedalboard_InsertExisting(int pos, Pedal_CommonData *pedal);
+void Pedalboard_InsertNew(int pos, PedalId pedalId);
 
 #define Pedalboard_ClearSlot(pos) Pedalboard_Pedals[pos] = NULL
 #define Pedalboard_ClearAll() for (int _i = 0; _i < PEDALBOARD_PEDAL_COUNT; ++_i) {Pedalboard_ClearSlot(_i);}
 
-extern void Pedalboard_SelectNextControl();
-extern void Pedalboard_SelectPrevControl();
+void Pedalboard_SelectNextControl();
+void Pedalboard_SelectPrevControl();
 
-extern void Pedalboard_HandleInput();
+void Pedalboard_HandleInput();
 
-extern void Pedalboard_StateSerialize(void **outBufPtr);
-extern void Pedalboard_StateDeserialize(void *inBuf);
+void Pedalboard_StateSerialize(void **outBufPtr);
+void Pedalboard_StateDeserialize(void *inBuf);
 
-extern void Pedalboard_SelectNextPreset();
-extern void Pedalboard_SelectPrevPreset();
-extern void Pedalboard_RefreshPreset();
+void Pedalboard_SelectNextPreset();
+void Pedalboard_SelectPrevPreset();
 
 #endif //PEDALBOARD_H

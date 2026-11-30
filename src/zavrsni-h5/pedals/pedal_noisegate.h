@@ -19,12 +19,12 @@ typedef pstruct Pedal_NoiseGate
     POTS_ARRAY(1, potThreshold);
 } Pedal_NoiseGate;
 
-extern void Pedal_NoiseGateInit(Pedal_NoiseGate *fx);
-extern void Pedal_NoiseGateDraw(Pedal_NoiseGate *fx);
-extern void Pedal_NoiseGateHandleInput(Pedal_NoiseGate *fx);
-extern void Pedal_NoiseGateProcessAudio(Pedal_NoiseGate *fx);
+void Pedal_NoiseGateInit(Pedal_NoiseGate *fx);
+void Pedal_NoiseGateDraw(Pedal_NoiseGate *fx);
+void Pedal_NoiseGateHandleInput(Pedal_NoiseGate *fx);
+void Pedal_NoiseGateProcessAudio(Pedal_NoiseGate *fx);
 
-extern u32 Pedal_NoiseGateSerialize(Pedal_NoiseGate *fxIn, void *bufOut);
-extern u32 Pedal_NoiseGateDeserialize(Pedal_NoiseGate *fxOut, void *bufIn);
+u32 Pedal_NoiseGateSerialize(Pedal_NoiseGate *fxIn, void *bufOut);
+u32 Pedal_NoiseGateDeserialize(Pedal_NoiseGate *fxOut, void *bufIn);
 
 #endif //PEDAL_NOISEGATE_H

@@ -10,8 +10,8 @@
 
 extern u32 GFX_FrameCounter;
 
-extern void GFX_Init();
-extern void GFX_PreDraw();
-extern void GFX_Draw();
+void GFX_Init();
+void GFX_PreDraw();
+void GFX_Draw();
 
 #endif //GFX_H

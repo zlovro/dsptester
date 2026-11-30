@@ -13,7 +13,7 @@ typedef struct Fx_VolumeInstance
     f32 volume;
 } Fx_VolumeInstance;
 
-extern void Fx_VolumeInstance_Init(Fx_VolumeInstance *instance, f32 volume);
-extern void Fx_Volume(Fx_VolumeInstance *instance);
+void Fx_VolumeInstance_Init(Fx_VolumeInstance *instance, f32 volume);
+void Fx_Volume(Fx_VolumeInstance *instance);
 
 #endif //FX_VOLUME_H

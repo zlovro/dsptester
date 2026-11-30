@@ -136,7 +136,7 @@ int main()
     UI_CurrentScreenId            = UI_SCR_PEDAL_EDIT;
     #endif
 
-    #define TEST_DS 1
+    #define TEST_DS 0
     #if TEST_DS
     Pedalboard_ClearSlot(0);
     Pedalboard_InsertNew(0, PEDAL_ID_DISTORSION);

@@ -18,12 +18,12 @@ typedef pstruct Pedal_Volume
     POTS_ARRAY(1, potVolume);
 } Pedal_Volume;
 
-extern void Pedal_VolumeInit(Pedal_Volume *fx);
-extern void Pedal_VolumeDraw(Pedal_Volume *fx);
-extern void Pedal_VolumeHandleInput(Pedal_Volume *fx);
-extern void Pedal_VolumeProcessAudio(Pedal_Volume *fx);
+void Pedal_VolumeInit(Pedal_Volume *fx);
+void Pedal_VolumeDraw(Pedal_Volume *fx);
+void Pedal_VolumeHandleInput(Pedal_Volume *fx);
+void Pedal_VolumeProcessAudio(Pedal_Volume *fx);
 
-extern u32 Pedal_VolumeSerialize(Pedal_Volume *fxIn, void *bufOut);
-extern u32 Pedal_VolumeDeserialize(Pedal_Volume *fxOut, void *bufIn);
+u32 Pedal_VolumeSerialize(Pedal_Volume *fxIn, void *bufOut);
+u32 Pedal_VolumeDeserialize(Pedal_Volume *fxOut, void *bufIn);
 
 #endif //PEDAL_VOLUME_H
