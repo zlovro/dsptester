@@ -63,6 +63,9 @@ typedef const char *cstr;
 #define DB_N60  0.001F
 #define DB_N40  0.01F
 #define DB_N20  0.1F
+#define DB_N10  0.3162277660F
+#define DB_N6   0.5011872336F
+#define DB_N3   0.7079457844F
 
 #ifdef __arm__
 #define IS_EMU 0

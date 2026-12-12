@@ -22,6 +22,9 @@ file(GLOB_RECURSE srcFiles
 add_executable(dsptester WIN32
         ${srcFiles}
         external/font/fontOut.c
+        src/zavrsni-h5/audiofx/fx_compressor.c
+        src/zavrsni-h5/pedals/pedal_compressor.c
+        src/zavrsni-h5/pedals/pedal_compressor.h
 )
 
 file(GLOB_RECURSE zavrsni-h5-src

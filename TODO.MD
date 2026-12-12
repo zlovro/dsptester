@@ -6,8 +6,12 @@
 - ~~processors independent of effects (lowpass, highpass, compressor independent functions)~~
 - effects:
   - compressor
-  - ~~EQ~~
+  - EQ
   - pitch shifter
+  - chorus
+  - noisegate
+  - distorsion
+  - volume
 
 - UI:
   - ~~fix pot system (InitMany etc.):~~

@@ -11,6 +11,7 @@
 // ALWAYS sort in alphabetical order!!
 enum PedalId : u16
 {
+    PEDAL_ID_COMPRESSOR, // CMP
     PEDAL_ID_DISTORSION, // DS
     PEDAL_ID_EQ,         // EQ
     PEDAL_ID_NOISEGATE,  // GAT

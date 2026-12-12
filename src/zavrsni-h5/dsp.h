@@ -6,6 +6,8 @@
 #ifndef DSP_H
 #define DSP_H
 
+#include <math.h>
+
 #include "types.h"
 
 #define SAMPLE_RATE 48000
@@ -23,5 +25,15 @@ extern f32 DSP_WorkBuf[DSP_CHUNK_SIZE];
 
 void DSP_Init();
 void DSP_Process();
+
+static inline f32 DSP_DbToLin(f32 db)
+{
+    return powf(10, db / 20.0F);
+}
+
+static inline f32 DSP_LinToDb(f32 lin)
+{
+    return 20 * log10f(lin);
+}
 
 #endif //DSP_H

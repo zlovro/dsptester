@@ -7,6 +7,7 @@
 
 #include <wchar.h>
 
+#include "pedal_compressor.h"
 #include "pedal_distorsion.h"
 #include "pedal_eq.h"
 #include "pedal_noisegate.h"
@@ -23,10 +24,12 @@ f32 Pedal_LastSample = 0;
 PEDAL_REGISTER_BLUEPRINT(Pedal_Distorsion, PEDAL_ID_DISTORSION, "DS");
 PEDAL_REGISTER_BLUEPRINT(Pedal_Eq, PEDAL_ID_EQ, "EQ");
 PEDAL_REGISTER_BLUEPRINT(Pedal_Volume, PEDAL_ID_VOLUME, "VOL");
+PEDAL_REGISTER_BLUEPRINT(Pedal_Compressor, PEDAL_ID_COMPRESSOR, "CMP");
 
 PEDAL_REGISTER_BLUEPRINT_EX(Pedal_NoiseGate, PEDAL_ID_NOISEGATE, "GAT", 1);
 
-Pedal_RegistryEntry Pedal_Registry[4] = {
+Pedal_RegistryEntry Pedal_Registry[] = {
+    PEDAL_REGISTER(Pedal_Compressor, PEDAL_ID_COMPRESSOR),
     PEDAL_REGISTER(Pedal_Distorsion, PEDAL_ID_DISTORSION),
     PEDAL_REGISTER(Pedal_Eq, PEDAL_ID_EQ),
     PEDAL_REGISTER(Pedal_NoiseGate, PEDAL_ID_NOISEGATE),

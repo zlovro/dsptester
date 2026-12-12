@@ -27,8 +27,8 @@ void Fx_NoiseGate(Fx_NoiseGateInstance *instance)
 {
     for (int i = 0; i < DSP_CHUNK_SIZE; ++i)
     {
-        f32 inp     = DSP_WorkBuf[i];
-        f32 inRmsSq = Fx_MovingRMSSingleshot(&instance->mrms, inp);
+        f32 in     = DSP_WorkBuf[i];
+        f32 inRmsSq = Fx_MovingRMSSingleshot(&instance->mrms, in);
 
         f32 gain = 1.0f;
         if (inRmsSq < instance->thresholdSq)
@@ -66,6 +66,6 @@ void Fx_NoiseGate(Fx_NoiseGateInstance *instance)
             instance->attackCounter = 0.0f;
         }
 
-        DSP_WorkBuf[i] = inp * instance->smoothedGain;
+        DSP_WorkBuf[i] = in * instance->smoothedGain;
     }
 }
