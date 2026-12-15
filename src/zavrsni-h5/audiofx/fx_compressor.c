@@ -17,15 +17,20 @@ void Fx_Compressor(Fx_CompressorInstance *instance)
 {
     f32 thr  = instance->thresholdLin;
     f32 gain = instance->gainLin;
+    
+    f32 invRatio = 1.0F / ratio;
 
     for (int i = 0; i < DSP_CHUNK_SIZE; ++i)
     {
         f32 sample = DSP_WorkBuf[i];
+        f32 sampleAbs = fabsf(sample);
 
-        if (fabsf(sample) >= thr)
+        if (sampleAbs >= thr)
         {
-            // if sample was negative, make thr negative and vice versa
-            sample = copysignf(thr, sample);
+            f32 limited = thr + (sampleAbs - thr) * invRatio;
+            
+            // if sample was negative, make limited negative and vice versa
+            sample = copysignf(limited, sample);
         }
 
         sample *= gain;
