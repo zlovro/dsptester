@@ -18,7 +18,7 @@ void Fx_Compressor(Fx_CompressorInstance *instance)
     f32 thr  = instance->thresholdLin;
     f32 gain = instance->gainLin;
     
-    f32 invRatio = 1.0F / ratio;
+    f32 invRatio = 1.0F / instance->ratio;
 
     for (int i = 0; i < DSP_CHUNK_SIZE; ++i)
     {
