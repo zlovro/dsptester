@@ -17,17 +17,6 @@ void Pedal_DistorsionInit(Pedal_Distorsion *fx)
     Fx_DistorsionInstance_Init(&fx->fxInstance, DB_20, 0.5F, 1.0F);
 
     Pedal_UI_DefaultEditScreen_Init(&Screen, fx->pots, ARRAY_CNT(fx->pots), "GAIN", "DIST", "VOL");
-
-    // for (int i = 0; i < PEDAL_DISTORSION_AA_COUNT; ++i)
-    // {
-    //     f32 *state = fx->aaStates[i];
-    //     Fx_AAInstance_Init(fx->aaFirs + i, state);
-    // }
-    //
-    // for (int i = 0; i < PEDAL_DISTORSION_HIPASS_COUNT; ++i)
-    // {
-    //     Fx_HighpassInstance_Init(fx->hipass + i, 100.0F);
-    // }
 }
 
 void Pedal_DistorsionDraw(Pedal_Distorsion *fx)
@@ -42,27 +31,7 @@ void Pedal_DistorsionHandleInput(Pedal_Distorsion *fx)
 
 void Pedal_DistorsionProcessAudio(Pedal_Distorsion *fx)
 {
-    // Fx_AA(fx->aaFirs + 0);
-    //
-    // f32         gain     = fx->potGain.value / (f32) fx->potGain.degreeRange;
-    // const float MAX_GAIN = 1000;
-    //
-    // const float k = 10;
-    //
-    // for (int i = 0; i < DSP_CHUNK_SIZE; ++i)
-    // {
-    //     f32 y = DSP_WorkBuf[i] * gain * MAX_GAIN;
-    //     y     = clamp(y, -1.0F, 1.0F);
-    //
-    //     f32 a = expf(k * y);
-    //     f32 b = 1 / a;
-    //
-    //     f32 h = (a - b) / (a + b);
-    //
-    //     DSP_WorkBuf[i] = 0 ? y : h;
-    // }
-    //
-    // Fx_AA(fx->aaFirs + 1);
+    Fx_Distorsion(&fx->fxInstance);
 }
 
 static constexpr int PEDAL_DISTORSION_SERIALIZATION_SIZE = 3 * sizeof(f32);

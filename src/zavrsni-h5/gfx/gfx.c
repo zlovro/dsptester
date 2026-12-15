@@ -76,10 +76,6 @@ void GFX_Draw()
             bp->funcDraw(pedal);
             break;
         }
-        case UI_SCR_OPTIONS:
-        {
-            break;
-        }
         case UI_SCR_TEXT_EDIT:
         {
             TextEdit_Draw();

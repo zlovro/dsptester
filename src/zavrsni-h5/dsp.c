@@ -8,6 +8,7 @@
 #include <math.h>
 
 #include "pedals/pedal_distorsion.h"
+#include "screens/pedalboard.h"
 
 f32 DSP_WorkBuf[DSP_CHUNK_SIZE] = {};
 
@@ -17,12 +18,28 @@ void DSP_Init()
 
 void DSP_Process()
 {
-    Pedal_Distorsion *ds = PEDAL_GET(Pedal_Distorsion, PEDAL_ID_DISTORSION, 0);
+    u32 active = Pedalboard_ActivePreset->activePedals;
+    if (!active)
+    {
+        return;
+    }
 
-    // Fx_AA(&fir, DSP_WorkBuf, DSP_CHUNK_SIZE);
+    for (int i = 0; i < PEDALBOARD_PEDAL_COUNT; ++i)
+    {
+        // if i-th pedal is not active
+        if (!(active >> i & 1))
+        {
+            continue;
+        }
 
-    ds->potDistorsion.value = 1.0F;
-    ds->potGain.value       = 1.0F;
+        Pedal_CommonData *pedal = Pedalboard_Pedals[i];
+        if (!pedal)
+        {
+            continue;
+        }
 
-    Pedal_DistorsionProcessAudio(ds);
+        Pedal_Blueprint *bp = Pedal_Registry[pedal->id].blueprint;
+
+        bp->funcProcessAudio(pedal);
+    }
 }

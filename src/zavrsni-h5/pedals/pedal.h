@@ -11,11 +11,12 @@
 // ALWAYS sort in alphabetical order!!
 enum PedalId : u16
 {
-    PEDAL_ID_COMPRESSOR, // CMP
+    // PEDAL_ID_CHORUS,     // CHR
     PEDAL_ID_DISTORSION, // DS
     PEDAL_ID_EQ,         // EQ
     PEDAL_ID_NOISEGATE,  // GAT
     PEDAL_ID_VOLUME,     // VOL
+    PEDAL_ID_WAH,        // WAH
     PEDAL_COUNT,
 
     PEDAL_ID_INVALID = 0xFFFF
@@ -23,21 +24,21 @@ enum PedalId : u16
 
 typedef enum PedalId PedalId;
 
-// all 4 functions: func(void* fxInstance)
-typedef void (*FuncPedalInit)(void *);
-typedef void (*FuncPedalDraw)(void *);
-typedef void (*FuncPedalHandleInput)(void *);
-typedef void (*FuncPedalProcessAudio)(void *);
-
-// 2 functions: u32 func(void* fxInstance, void* buf) - returns size, if fxInstance is NULL return the size of bytes to write
-typedef u32 (*FuncPedalSerialize)(void *, void *);
-typedef u32 (*FuncPedalDeserialize)(void *, void *);
-
 typedef struct Pedal_CommonData
 {
     PedalId id;
     u8      selectedIdx;
 } Pedal_CommonData;
+
+// all 4 functions: func(Pedal_CommonData* fxInstance)
+typedef void (*FuncPedalInit)(Pedal_CommonData *);
+typedef void (*FuncPedalDraw)(Pedal_CommonData *);
+typedef void (*FuncPedalHandleInput)(Pedal_CommonData *);
+typedef void (*FuncPedalProcessAudio)(Pedal_CommonData *);
+
+// 2 functions: u32 func(Pedal_CommonData* fxInstance, void* buf) - returns size, if fxInstance is NULL return the size of bytes to write
+typedef u32 (*FuncPedalSerialize)(Pedal_CommonData *, void *);
+typedef u32 (*FuncPedalDeserialize)(Pedal_CommonData *, void *);
 
 typedef struct Pedal_Blueprint
 {

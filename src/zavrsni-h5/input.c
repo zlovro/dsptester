@@ -47,6 +47,9 @@ void Input_Handle(InputData_Raw rawCurr)
     InputData_Data.btnPrev      = INPUT_MERGE_BTN_STATE(rawCurr.btnPrev, rawPrev.btnPrev);
     InputData_Data.rotaryBtn    = INPUT_MERGE_BTN_STATE(rawCurr.rotaryBtn, rawPrev.rotaryBtn);
 
+    u16 algValue                 = clamp(rawCurr.algPedalValue, INPUT_ALG_PEDAL_DEADZONE, 4095 - INPUT_ALG_PEDAL_DEADZONE);
+    InputData_Data.algPedalValue = (u16) (4095.0F * ((f32) (algValue - INPUT_ALG_PEDAL_DEADZONE) / (4095.0F - INPUT_ALG_PEDAL_DEADZONE - INPUT_ALG_PEDAL_DEADZONE)));
+
     #if IS_EMU == 0
 
     // not actually a button but has the same DOWN, UP etc. states
@@ -81,13 +84,6 @@ void Input_Handle(InputData_Raw rawCurr)
     InputData_Data.rotaryDir = rotaryDir;
     #endif
 
-    // TODO: change this to read from ADC on STM32
-
-    #if IS_EMU
-    InputData_Data.algPedalValue = 0;
-    #else
-    #endif
-
     if (InputData_Data.rotaryBtn == INPUT_BTN_DOWN)
     {
         Input_BtnDownTimestamps.rotary = tick;
@@ -102,6 +98,9 @@ void Input_Handle(InputData_Raw rawCurr)
     {
         Input_BtnDownTimestamps.prev = tick;
     }
+
+    // handle analog pedal
+
 
     InputData_DataRawPrev = rawCurr;
 
@@ -143,10 +142,6 @@ void Input_Handle(InputData_Raw rawCurr)
         case UI_SCR_TEXT_EDIT:
         {
             TextEdit_HandleInput();
-            break;
-        }
-        case UI_SCR_OPTIONS:
-        {
             break;
         }
 

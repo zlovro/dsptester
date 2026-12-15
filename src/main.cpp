@@ -105,7 +105,7 @@ int main()
 
     ST7920_Init();
     DSP_Init();
-    // EMU_WAVPlay();
+    EMU_WAVPlay();
 
     Pedal_RegisterPedals();
     Pedalboard_Init();
@@ -159,6 +159,7 @@ int main()
     const bool *keymap = SDL_GetKeyboardState(NULL);
 
     InputData_Raw rawInput = {};
+    rawInput.algPedalValue = 3000;
 
     while (run)
     {
@@ -211,6 +212,20 @@ int main()
         rawInput.btnHome      = keymap[SDL_SCANCODE_ESCAPE];
         rawInput.btnEditBoard = keymap[SDL_SCANCODE_TAB];
         rawInput.btnSave      = keymap[SDL_SCANCODE_LALT];
+
+        int alg = rawInput.algPedalValue;
+        if (keymap[SDL_SCANCODE_DOWN])
+        {
+            alg -= 16;
+        }
+        else if (keymap[SDL_SCANCODE_UP])
+        {
+            alg += 16;
+        }
+
+        alg = clamp(alg, 0, 4095);
+
+        rawInput.algPedalValue = (u16) alg;
 
         Input_Handle(rawInput);
 
@@ -300,7 +315,7 @@ static void EMU_WAVPlay()
     {
         wavThread.join();
     }
-    wavThread = std::thread(WAVStreamer_Start, "audio/pm-ph.wav");
+    wavThread = std::thread(WAVStreamer_Start, "../audio/batcountry.wav");
 }
 
 

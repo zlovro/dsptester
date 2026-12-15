@@ -23,7 +23,6 @@ typedef enum UI_ScreenId
     UI_SCR_PEDALBOARD_EDIT,
     UI_SCR_TUNER,
     UI_SCR_PEDAL_EDIT,
-    UI_SCR_OPTIONS,
     UI_SCR_TEXT_EDIT,
     UI_SCR_COUNT
 } UI_ScreenId;

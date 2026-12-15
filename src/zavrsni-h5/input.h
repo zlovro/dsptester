@@ -55,6 +55,8 @@ typedef struct InputData
 
 typedef struct InputData_Raw
 {
+    u16 algPedalValue;
+
     bool btnHome     : 1;
     bool btnEditBoard: 1;
     bool btnSave     : 1;

@@ -29,6 +29,7 @@ void Pedal_VolumeHandleInput(Pedal_Volume *fx)
 
 void Pedal_VolumeProcessAudio(Pedal_Volume *fx)
 {
+    Fx_Volume(&fx->fxInstance);
 }
 
 static constexpr int PEDAL_VOLUME_SERIALIZATION_SIZE = sizeof(f32);

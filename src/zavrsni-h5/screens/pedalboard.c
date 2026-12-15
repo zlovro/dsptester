@@ -17,7 +17,10 @@
 #include <pedals/pedal_noisegate.h>
 #include <ui/ui_common.h>
 
+#include "audiofx/fx_eq.h"
 #include "gfx/gfx.h"
+#include "pedals/pedal_eq.h"
+#include "pedals/pedal_wah.h"
 
 #if IS_EMU
 #include <emu.h>
@@ -44,18 +47,28 @@ void Pedalboard_Init()
         assert(false);
     }
 
+    // pedalboard defaults
+
     Pedalboard_InsertNew(0, PEDAL_ID_NOISEGATE);
-    Pedalboard_InsertNew(1, PEDAL_ID_DISTORSION);
-    Pedalboard_InsertNew(2, PEDAL_ID_EQ);
+    Pedalboard_InsertNew(1, PEDAL_ID_WAH);
+    Pedalboard_InsertNew(2, PEDAL_ID_DISTORSION);
+    // Pedalboard_InsertNew(3, PEDAL_ID_CHORUS);
+    Pedalboard_InsertNew(4, PEDAL_ID_EQ);
     Pedalboard_InsertNew(5, PEDAL_ID_VOLUME);
+
+    Fx_WahBandSetWah(&PEDALBOARD_GET(Pedal_Wah, 1)->fxInstance, 0.5F);
+    Fx_EqBandUpdate(&PEDALBOARD_GET(Pedal_Eq, 4)->fxInstance.bands[1], 2000, DB_N20, 2.0F);
+
 
     for (int i = 0; i < PEDALBOARD_PRESET_COUNT; ++i)
     {
         Pedalboard_Preset preset = {
-            .activePedals = 0b100'001,
-            // last and first pedal, by default NGT and VOL
-            .footMapPedalIdx = 5,
+            // all except wah
+            .activePedals = 0b111'101,
+
             // VOL by default,
+            .footMapPedalIdx = 5,
+
             .modifiedPedals = 0b101100,
         };
 
@@ -122,6 +135,8 @@ void Pedalboard_Draw()
     u8 moddedPedals = Pedalboard_ActivePreset->modifiedPedals;
     u8 footIdx      = Pedalboard_ActivePreset->footMapPedalIdx;
 
+    u16 algValue = InputData_Data.algPedalValue;
+
     for (int row = 0, i = 0, y = startY; row < PEDALBOARD_ROWS; ++row, y += PEDALBOARD_PEDAL_HEIGHT + indivPedalSpacingY)
     {
         for (int col = 0, x = startX; col < PEDALBOARD_COLS; ++col, x += PEDALBOARD_PEDAL_WIDTH + indivPedalSpacingX)
@@ -151,8 +166,25 @@ void Pedalboard_Draw()
             // add foot icon if mapped
             if (isMappedToFoot)
             {
-                sprintf(tmp, "%s%c", abbrev, ST7920_FONT_ICON_FOOT);
+                sprintf(tmp, "%s ", abbrev);
                 txtToDraw = tmp;
+
+                constexpr int algWidth  = 4;
+                constexpr int algHeight = 7;
+
+                int algX = x + PEDALBOARD_PEDAL_WIDTH - (10 - algWidth);
+                int algY = y + 4;
+
+                ST7920_DrawRectangleOutline1(algX, algY, algWidth, algHeight);
+
+                int algPedalAmountY = (int) (((f32) algValue / 4095.0F) * (algHeight - 2));
+
+                int algFillY = algY + 1 + (algHeight - 2 - algPedalAmountY);
+
+                for (int b = 0; b < algWidth - 2; ++b)
+                {
+                    ST7920_DrawLineVertical(algX + 1 + b, algFillY, algPedalAmountY);
+                }
             }
 
             // add arrows if editing board
